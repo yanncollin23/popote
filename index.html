@@ -177,6 +177,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
     <div><label for="tWe">Le week-end</label><select id="tWe"></select></div></div>
     <p class="note">Temps total, préparation et cuisson comprises.</p></div>
   <div class="grp"><h2>Ton style d'alimentation habituel <span class="note" style="font-weight:400">(jusqu'à 3)</span></h2><div class="chips" id="pStyle"></div><p class="note" id="pStyleInfo"></p><p class="note">Tu peux le changer pour une semaine précise depuis « Ma semaine ».</p></div>
+  <div class="grp"><h2>Les cuisines que tu préfères</h2><div class="chips" id="pCuis"></div><p class="note">Coche autant de cuisines que tu veux : elles passeront en priorité, sans exclure les autres pour garder de la variété. Rien de coché = de tout.</p></div>
   <div class="grp"><h2>Régime</h2><div class="chips" id="pDiet"></div></div>
   <div class="grp"><h2>Petites quantités</h2><div class="chips" id="pLeft"></div><p class="note">Plus simple que de cuisiner pour une seule personne : le dîner se prépare en double, et la deuxième portion fait le déjeuner du lendemain.</p></div>
   <div class="grp"><h2>Ce que tu évites</h2><div class="chips" id="pExcl"></div>
@@ -343,7 +344,17 @@ const RAW_R=[
 ["Taboulé aux pois chiches",15,1,"plaque","végé","semoule:70 pchiche:0.3 tomate:100 citron:0.25 persil:0.2","Huile d'olive|Menthe séchée|Sel","Verse le même volume d'eau bouillante salée sur la semoule, couvre 5 min et égraine.|Ajoute tomates en dés, pois chiches, herbes hachées.|Arrose de citron et d'huile d'olive."],
 ["Omelette aux champignons et salade",15,1,"plaque,poele","œufs","oeuf:2 champi:80 emmental:15 salade:0.15","Beurre|Sel, poivre","Fais sauter les champignons émincés au beurre.|Verse les œufs battus salés, ajoute l'emmental.|Plie l'omelette encore baveuse. Sers avec la salade."],
 ["Bowl riz, avocat et œuf",20,1,"plaque","œufs","riz:70 avocat:0.5 oeuf:1 mais:0.2 carotte:50","Sauce soja|Sésame (facultatif)","Fais cuire le riz et l'œuf 7 min (mollet).|Râpe la carotte, coupe l'avocat.|Dresse en bol avec le maïs et un filet de sauce soja."],
-["Sandwich jambon-beurre crudités",5,1,"","porc","baguette:0.5 jambon:40 beurre:10 tomate:60 salade:0.1","","Ouvre la demi-baguette et beurre-la.|Ajoute le jambon, les rondelles de tomate et la salade."]];
+["Sandwich jambon-beurre crudités",5,1,"","porc","baguette:0.5 jambon:40 beurre:10 tomate:60 salade:0.1","","Ouvre la demi-baguette et beurre-la.|Ajoute le jambon, les rondelles de tomate et la salade."],
+["Riz sauté thaï au poulet",25,1,"plaque,poele","volaille","poulet:110 riz:75 poivron:0.4 oignon:30 ail:1 oeuf:1 persil:0.2","Sauce soja|Piment (facultatif)|Huile","Fais cuire le riz (l'idéal : la veille).|Fais sauter le poulet en dés avec l'ail, l'oignon et le poivron à feu vif.|Pousse sur le côté, brouille l'œuf, ajoute le riz et la sauce soja.|Parsème de coriandre ou de persil."],
+["Curry vert de légumes au lait de coco",30,1,"plaque,poele","végé","coco:100 courgette:120 poivron:0.4 champi:60 riz:75","Pâte de curry vert (ou curry en poudre)|Sauce soja|Huile","Fais cuire le riz.|Fais revenir la pâte de curry 1 min dans l'huile, ajoute le lait de coco.|Ajoute courgette, poivron et champignons en morceaux, 10 min à feu doux."],
+["Soupe thaï poulet coco",25,1,"plaque","volaille","poulet:90 coco:120 champi:60 citron:0.25 persil:0.2 nouriz:30","Bouillon (cube)|Sauce soja|Gingembre (facultatif)","Fais chauffer 25 cl de bouillon par personne avec le lait de coco.|Ajoute le poulet en lamelles et les champignons, 8 min à petits frémissements.|Ajoute les nouilles 4 min, puis le citron, la sauce soja et les herbes."],
+["Mac and cheese",30,1,"plaque,four","pâtes","pates:100 lait:150 beurre:12 farine:12 emmental:50","Sel, poivre|Paprika","Fais cuire les pâtes 2 min de moins qu'indiqué.|Béchamel : beurre fondu, farine, puis le lait en fouettant jusqu'à ce que ça épaississe ; ajoute les ¾ du fromage.|Mélange avec les pâtes, couvre du reste de fromage, 15 min au four à 200 °C."],
+["Burger de poulet croustillant",35,2,"plaque,poele,four","volaille","pburger:1 poulet:120 farine:10 oeuf:0.5 salade:0.15 tomate:60 pdt:200","Chapelure ou corn flakes écrasés|Paprika|Huile","Coupe les pommes de terre en quartiers, 30 min au four à 210 °C avec huile et paprika.|Passe le poulet dans la farine, l'œuf battu puis la chapelure.|Dore-le 4 min par face à la poêle et monte les burgers."],
+["Tacos de bœuf",20,1,"plaque,poele","bœuf","tortilla:2 hache:100 tomate:80 salade:0.15 oignon:30 emmental:20","Cumin|Paprika|Sel","Fais revenir l'oignon puis la viande avec le cumin et le paprika.|Coupe tomate et salade.|Garnis les tortillas chaudes de viande, crudités et fromage."],
+["Burritos riz et haricots",25,1,"plaque,poele","végé","tortilla:2 riz:50 hrouge:0.3 mais:0.2 emmental:30 tomate:60","Cumin|Sel","Fais cuire le riz.|Réchauffe haricots et maïs avec le cumin.|Garnis les tortillas de riz, haricots, tomate et fromage, roule et dore 2 min par face."],
+["Poulet tikka à la crème",35,1,"plaque,poele","volaille","poulet:120 creme:50 tconc:0.25 oignon:40 ail:1 riz:75","Garam masala ou curry|Paprika|Sel","Fais cuire le riz.|Dore le poulet en morceaux, ajoute l'oignon, l'ail et les épices.|Ajoute les tomates, 10 min, puis la crème, encore 5 min."],
+["Kefta de bœuf à la tomate et semoule",40,2,"plaque,poele","bœuf","hache:110 tconc:0.3 oignon:40 semoule:70 persil:0.2","Cumin|Paprika|Cannelle (facultatif)","Mélange la viande avec la moitié de l'oignon râpé, les herbes et les épices, façonne des boulettes.|Dore-les, ajoute le reste d'oignon et les tomates, 15 min à couvert.|Sers sur la semoule gonflée à l'eau bouillante."],
+["Ramen express au poulet",25,1,"plaque,poele","volaille","nouilles:70 poulet:80 oeuf:1 carotte:40 champi:40","Bouillon (cube)|Sauce soja","Fais cuire l'œuf 7 min, écale-le.|Fais chauffer 35 cl de bouillon par personne avec la sauce soja, les carottes et les champignons émincés, 5 min.|Ajoute les nouilles, puis le poulet poêlé en lamelles et l'œuf coupé en deux."]];
 /* Repères sans balance : [singulier, pluriel, grammes ou ml, entier ?] du plus grand au plus petit */
 const MEAS={pates:[['poignée','poignées',100]],lasagne:[['plaque','plaques',20,1]],riz:[['verre','verres',170]],rizrond:[['verre','verres',170]],semoule:[['verre','verres',160]],
 lentilles:[['verre','verres',170]],corail:[['verre','verres',170]],nouilles:[['galette','galettes',62]],nouriz:[['sachet','sachets',160]],farine:[['c. à soupe','c. à soupe',10,1]],
@@ -364,20 +375,23 @@ const VEGW={poivron:180,aubergine:300,salade:300,choufleur:800,avocat:150,tconc:
 const VEGK=new Set(['epinard','brocoli','hverts','ppois','tconc','mais']);
 const STYLES={classique:'Classique',equilibre:'Équilibré',flexi:'Moins de viande',proteine:'Riche en protéines',leger:'Léger',rapide:'Express (20 min)',budget:'Petit budget',reconfort:'Réconfortant'};
 const STYLE_INFO={classique:'De tout, sans orientation particulière.',equilibre:'Moins de crème et de fromage, plus de légumes, viande une fois par jour au plus.',flexi:'Trois repas avec viande maximum dans la semaine.',proteine:'Des plats autour de 30 g de protéines ou plus par portion.',leger:'Plats peu riches, beaucoup de légumes.',rapide:'Priorité aux plats prêts en 20 minutes.',budget:'La semaine la moins chère possible.',reconfort:'Gratins, plats mijotés, fromage : du réconfort.'};
+const CUISINES={francaise:'Française',italienne:'Italienne',americaine:'Américaine',mexicaine:'Mexicaine',asiatique:'Asiatique (Chine, Japon…)',thai:'Thaï',indienne:'Indienne',orientale:'Orientale (Maghreb, Moyen-Orient)',mediterraneenne:'Méditerranéenne (Espagne, Grèce…)'};
+const CU='italienne|italienne|italienne|francaise|italienne|mediterraneenne,italienne|italienne|asiatique|indienne|francaise|francaise|mexicaine|asiatique|mexicaine,americaine|mexicaine|americaine|francaise|francaise|francaise|francaise|francaise|francaise|italienne|italienne|francaise|francaise|thai,indienne|mediterraneenne|orientale|indienne|indienne|francaise|francaise|francaise|francaise,mediterraneenne|orientale|mexicaine|francaise|francaise|mediterraneenne|francaise|francaise|thai|francaise,mediterraneenne|francaise|americaine|francaise|orientale|francaise|asiatique|francaise|thai|thai|thai|americaine|americaine|mexicaine|mexicaine|indienne|orientale|asiatique'.split('|');
 const R=RAW_R.map((a,i)=>({id:'r'+(i+1),n:a[0],t:a[1],l:a[2],eq:a[3]?a[3].split(','):[],m:a[4],ing:a[5].split(' ').map(x=>{const[k,v]=x.split(':');return[k,+v]}),pl:a[6]?a[6].split('|'):[],st:a[7].split('|')}));
 const RB=Object.fromEntries(R.map(r=>[r.id,r]));
 for(const r of R){let pr=0,ri=0,vg=0;for(const[k,v]of r.ing){const g=I[k],u=g.u==='g'||g.u==='ml';if(PROT[k])pr+=u?v*PROT[k]/100:v*PROT[k];
   if(RICH[k])ri+=u?v:v*RICH[k];if(g.r==='Fruits et légumes'||VEGK.has(k))vg+=u?v:v*(VEGW[k]??150)}
-  r.prot=Math.round(pr);r.rich=ri;r.veg=vg;r.meat=r.ing.some(([k])=>I[k].c.some(c=>c==='boeuf'||c==='volaille'||c==='porc'));r.noLeft=/Omelette|Burgers|Croque|Sandwich|Pizza|Tortilla espagnole/.test(r.n)}
+  r.prot=Math.round(pr);r.rich=ri;r.veg=vg;r.meat=r.ing.some(([k])=>I[k].c.some(c=>c==='boeuf'||c==='volaille'||c==='porc'));r.noLeft=/Omelette|Burger|Croque|Sandwich|Pizza|Tortilla espagnole|Tacos/.test(r.n);r.cu=(CU[+r.id.slice(1)-1]||'francaise').split(',')}
+if(CU.length!==R.length)console.warn('CU',CU.length,R.length);
 const rid=x=>x&&x[0]==='@'?x.slice(1):x,isLeft=x=>!!x&&x[0]==='@';
 
 /* État */
 const SLOTS=[...Array(14).keys()];
-const DEF={prefs:{v:5,ad:1,kid:0,budget:45,store:'intermarche',meals:Array(14).fill(1),tMidi:30,tSoir:45,tWe:0,left:1,styles:['classique'],diet:'tout',excl:[],avoid:'',lvl:2,eq:Object.keys(EQ)},weeks:{},fav:[],t:0};
+const DEF={prefs:{v:5,ad:1,kid:0,budget:45,store:'intermarche',meals:Array(14).fill(1),tMidi:30,tSoir:45,tWe:0,left:1,styles:['classique'],cuisines:[],diet:'tout',excl:[],avoid:'',lvl:2,eq:Object.keys(EQ)},weeks:{},fav:[],t:0};
 const clone=o=>JSON.parse(JSON.stringify(o));
 function norm(o){const s=clone(DEF);if(o&&typeof o==='object'){const op=o.prefs||{};Object.assign(s.prefs,op);
   if(!op.v){s.prefs.v=2;s.prefs.meals=Array.isArray(op.days)?op.days.flatMap(x=>[1,x?1:0]):Array(14).fill(1);delete s.prefs.days;s.prefs.eq=[...new Set((op.eq||[]).concat(['plaque','poele','cocotte','moule']))];if(op.budget===30||op.budget==null)s.prefs.budget=45}
-  s.weeks=o.weeks&&typeof o.weeks==='object'?o.weeks:{};s.fav=Array.isArray(o.fav)?o.fav:[];s.t=+o.t||0}if((s.prefs.v||0)<3){if(s.prefs.store==='leclerc')s.prefs.store='intermarche';s.prefs.v=3}if(s.prefs.v<4){s.prefs.left=1;s.prefs.style=s.prefs.style||'classique';s.prefs.v=4}if(s.prefs.v<5){s.prefs.styles=[s.prefs.style||'classique'];delete s.prefs.style;s.prefs.v=5}s.prefs.styles=(Array.isArray(s.prefs.styles)?s.prefs.styles:[]).filter(x=>STYLES[x]).slice(0,3);if(!s.prefs.styles.length)s.prefs.styles=['classique'];if(!STORES[s.prefs.store])s.prefs.store='intermarche';return s}
+  s.weeks=o.weeks&&typeof o.weeks==='object'?o.weeks:{};s.fav=Array.isArray(o.fav)?o.fav:[];s.t=+o.t||0}if((s.prefs.v||0)<3){if(s.prefs.store==='leclerc')s.prefs.store='intermarche';s.prefs.v=3}if(s.prefs.v<4){s.prefs.left=1;s.prefs.style=s.prefs.style||'classique';s.prefs.v=4}if(s.prefs.v<5){s.prefs.styles=[s.prefs.style||'classique'];delete s.prefs.style;s.prefs.v=5}s.prefs.styles=(Array.isArray(s.prefs.styles)?s.prefs.styles:[]).filter(x=>STYLES[x]).slice(0,3);if(!s.prefs.styles.length)s.prefs.styles=['classique'];s.prefs.cuisines=(Array.isArray(s.prefs.cuisines)?s.prefs.cuisines:[]).filter(x=>CUISINES[x]);if(!STORES[s.prefs.store])s.prefs.store='intermarche';return s}
 let S=clone(DEF);
 try{const raw=localStorage.getItem('popote');if(raw)S=norm(JSON.parse(raw))}catch(e){}
 let off=new Date().getDay()===0?1:0,openSwap=null,ref=null,writing=false,pending=false,timer=0;
@@ -432,7 +446,7 @@ function compose(all){const k=curKey(),w=wk(k),p=S.prefs;
   const score=res=>{const own=fixed.filter(x=>!isLeft(x)).concat(Object.values(res).map(r=>r.id));let extra=[],bad=0;
     for(const t of LT){const din=res[t-1]||(w.d[t-1]&&!isLeft(w.d[t-1])?RB[w.d[t-1]]:null);if(din){if(din.noLeft)bad++;else extra.push(din.id)}}
     const ids=own.concat(extra),c=basket(ids).total;const seen={};let dup=0;for(const id of own){const m=RB[id].m;if(seen[m])dup++;seen[m]=1}
-    return (c>B?100+(c-B)*10:0)+c*.15+dup*1.2+bad*4-own.filter(id=>S.fav.includes(id)).length*.8+(slots.length-Object.keys(res).length)*50+styleScore(ids.map(id=>RB[id]),c,st)};
+    return (c>B?100+(c-B)*10:0)+c*.15+dup*1.2+bad*4-own.filter(id=>S.fav.includes(id)).length*.8+(slots.length-Object.keys(res).length)*50+styleScore(ids.map(id=>RB[id]),c,st)+(p.cuisines.length?own.filter(id=>!RB[id].cu.some(x=>p.cuisines.includes(x))).length*2.5:0)};
   for(let t=0;t<200;t++){const res=draw(slots,pool,fixed),sc=score(res)+Math.random()*3;if(sc<bs){bs=sc;best=res}}
   /* Recherche locale : on remplace un plat à la fois tant que la semaine devient moins chère ou plus variée */
   bs=score(best);for(let pass=0;pass<3;pass++){let better=false;
@@ -445,7 +459,7 @@ function compose(all){const k=curKey(),w=wk(k),p=S.prefs;
   else if(c>B)toast('Impossible de tenir '+eur(B)+' avec ces critères : la semaine la moins chère trouvée coûte environ '+eur(c)+'.')}
 function badSlots(w){const el=new Set(eligible().map(r=>r.id));return SLOTS.filter(i=>w.d[i]&&(!S.prefs.meals[i]||!isLeft(w.d[i])&&(!el.has(w.d[i])||!fits(RB[w.d[i]],i))))}
 function swapOpts(i,seen=[]){const w=wk(curKey()),others=w.d.filter((x,j)=>x&&j!==i),B=S.prefs.budget;
-  return eligible().filter(r=>!w.d.map(rid).includes(r.id)&&fits(r,i)&&!seen.includes(r.id)).map(r=>{const c=basket(others.concat(r.id)).total;return{r,c,z:c>B?c:Math.random()}}).sort((a,b)=>((a.c>B)-(b.c>B))||a.z-b.z).slice(0,3)}
+  return eligible().filter(r=>!w.d.map(rid).includes(r.id)&&fits(r,i)&&!seen.includes(r.id)).map(r=>{const c=basket(others.concat(r.id)).total;return{r,c,z:c>B?c:Math.random()-(S.prefs.cuisines.length&&r.cu.some(x=>S.prefs.cuisines.includes(x))?.6:0)}}).sort((a,b)=>((a.c>B)-(b.c>B))||a.z-b.z).slice(0,3)}
 
 /* Formats */
 function frac(x){const r=Math.max(.25,Math.round(x*4)/4),i=Math.floor(r),f={0:'',.25:'¼',.5:'½',.75:'¾'}[r-i];return i?(i+(f?' '+f:'')):f}
@@ -500,7 +514,7 @@ function renderPrefs(){const p=S.prefs;$('#oAd').textContent=p.ad;$('#oKid').tex
   $('#store').innerHTML=Object.entries(STORES).map(([k,[n]])=>`<option value="${k}" ${k===p.store?'selected':''}>${n}</option>`).join('');
   $('#pMeals').innerHTML='<span></span><b class="mt" style="text-align:center">Midi</b><b class="mt" style="text-align:center">Soir</b>'+DAYS.map((d,di)=>`<span>${d}</span>`+[0,1].map(mi=>{const i=di*2+mi;return `<label><input type="checkbox" name="meal" value="${i}" ${p.meals[i]?'checked':''} aria-label="${d} ${MEALS[mi].toLowerCase()}">${MEALS[mi]}</label>`}).join('')).join('');
   for(const id of ['tMidi','tSoir','tWe'])$('#'+id).innerHTML=Object.entries(TIMES).sort((a,b)=>(+a[0]||999)-(+b[0]||999)).map(([v,l])=>`<option value="${v}" ${+p[id]===+v?'selected':''}>${l}</option>`).join('');
-  chips('#pDiet','radio','diet',DIETS,v=>p.diet===v);chips('#pStyle','checkbox','style',STYLES,v=>p.styles.includes(v));$('#pStyleInfo').textContent=p.styles.map(x=>STYLES[x]+' : '+STYLE_INFO[x]).join(' ');document.querySelectorAll('#pStyle input').forEach(i=>{i.disabled=!i.checked&&i.value!=='classique'&&p.styles.filter(x=>x!=='classique').length>=3});chips('#pLeft','checkbox','left',{1:'Cuisiner 2 portions le soir, restes le lendemain midi'},()=>!!p.left);chips('#pExcl','checkbox','excl',EXCL,v=>p.excl.includes(v));
+  chips('#pDiet','radio','diet',DIETS,v=>p.diet===v);chips('#pCuis','checkbox','cuis',CUISINES,v=>p.cuisines.includes(v));chips('#pStyle','checkbox','style',STYLES,v=>p.styles.includes(v));$('#pStyleInfo').textContent=p.styles.map(x=>STYLES[x]+' : '+STYLE_INFO[x]).join(' ');document.querySelectorAll('#pStyle input').forEach(i=>{i.disabled=!i.checked&&i.value!=='classique'&&p.styles.filter(x=>x!=='classique').length>=3});chips('#pLeft','checkbox','left',{1:'Cuisiner 2 portions le soir, restes le lendemain midi'},()=>!!p.left);chips('#pExcl','checkbox','excl',EXCL,v=>p.excl.includes(v));
   chips('#pLvl','radio','lvl',{1:'Facile',2:'Normal',3:'Avancé'},v=>p.lvl==v);chips('#pEq','checkbox','eq',EQ,v=>p.eq.includes(v));
   const al=avoidList();$('#avoidList').innerHTML=al.map((x,i)=>`<button type="button" data-rmav="${i}" aria-label="Retirer ${esc(x)}">${esc(x)} ✕</button>`).join('');
   if(al.length){const keys=avoidKeys(),hit=R.filter(r=>keys.some(a=>fold(r.n).includes(a)||r.ing.some(([k])=>fold(I[k].n).includes(a)))).length;$('#avoidInfo').textContent=hit?hit+' recette'+(hit>1?'s':'')+' écartée'+(hit>1?'s':'')+' à cause de cette liste.':'Aucune recette ne contient ces ingrédients pour l\'instant.'}else $('#avoidInfo').textContent='';
@@ -514,7 +528,7 @@ function render(){const v=(location.hash||'#semaine').slice(1),view=['semaine','
 /* Fiche recette */
 function openRecipe(id,mult=1){const r=RB[id];if(!r)return;const N=P()*mult;
   $('#md').innerHTML=`<div class="mh"><button class="fav" data-fav="${r.id}" aria-pressed="${S.fav.includes(r.id)}" aria-label="Favori">♥</button><button data-x="1">Fermer</button></div>
-  <h2 id="mTitle">${esc(r.n)}</h2><p class="note">${r.t} min · ${LV[r.l]}${r.eq.length?' · '+r.eq.map(e=>EQ[e]).join(', '):''} · pour ${fq(N,'pièce')} portion${N>1?'s':''}${mult>1?' (dont les restes de demain midi)':''} · ${eur(pc(r)*N)} au total · ≈ ${r.prot} g de protéines par portion</p>
+  <h2 id="mTitle">${esc(r.n)}</h2><p class="note">Cuisine ${r.cu.map(x=>CUISINES[x].split(' (')[0].toLowerCase()).join(' / ')} · ${r.t} min · ${LV[r.l]}${r.eq.length?' · '+r.eq.map(e=>EQ[e]).join(', '):''} · pour ${fq(N,'pièce')} portion${N>1?'s':''}${mult>1?' (dont les restes de demain midi)':''} · ${eur(pc(r)*N)} au total · ≈ ${r.prot} g de protéines par portion</p>
   <ul>${r.ing.map(([k,v])=>`<li><span class="q">${hm(k,v*N)}</span><span>${esc(I[k].n)}${MEAS[k]?` <small class="note">≈ ${fq(v*N,I[k].u)}</small>`:''}</span></li>`).join('')}</ul><p class="note">${HELP}</p>
   <p class="note">Du placard : ${r.pl.map(esc).join(', ')}.</p><h3>Préparation</h3><ol>${r.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
   $('#ov').classList.add('on');$('#md [data-x]').focus()}
@@ -573,6 +587,7 @@ document.querySelector('#v-preferences').addEventListener('change',e=>{const t=e
   else if(t.name==='diet')p.diet=t.value;
   else if(t.name==='style'){let a=p.styles.filter(x=>x!=='classique');if(t.value==='classique')a=t.checked?[]:a;else if(t.checked){if(a.length>=3){t.checked=false;toast('3 styles maximum : décoche-en un d\'abord.');return}a.push(t.value)}else a=a.filter(x=>x!==t.value);p.styles=a.length?a:['classique']}
   else if(t.name==='left')p.left=t.checked?1:0;
+  else if(t.name==='cuis'){p.cuisines=p.cuisines.filter(x=>x!==t.value);if(t.checked)p.cuisines.push(t.value)}
   else if(t.name==='lvl')p.lvl=+t.value;
   else if(t.name==='excl'||t.name==='eq'){const a=p[t.name];if(t.checked){if(!a.includes(t.value))a.push(t.value)}else a.splice(a.indexOf(t.value),1)}
   else return;dirty();renderPrefs()});
