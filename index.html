@@ -65,6 +65,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .bar i{display:block;height:100%;border-radius:99px;background:var(--bas);transition:width .5s}
 .bar.over i{background:var(--tomi)}
 .msub{color:var(--mut);font-size:14px;margin:0}
+.warn{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0 0;padding:12px 14px;border-radius:14px;border:1.5px solid var(--tomi);background:color-mix(in srgb,var(--tom) 8%,transparent)}.warn span{flex:1 1 240px;font-weight:500}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 8px}
 .acts .b1{flex:1 1 220px;font-size:17px}
 #days{list-style:none;margin:8px 0 0;padding:0}
@@ -103,6 +104,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 <section class="view" id="v-semaine"><div class="wrap">
   <div class="wkh"><button id="prev" aria-label="Semaine précédente">‹</button><h1 id="wkTitle">Ma semaine</h1><button id="next" aria-label="Semaine suivante">›</button></div>
   <div class="meter" id="meter"></div>
+  <div id="warn"></div>
   <div class="acts"><button class="b1" id="compose">Composer ma semaine</button><button id="redo">Tout recomposer</button></div>
   <ol id="days"></ol>
 </div></section>
@@ -395,8 +397,9 @@ function compose(all){const k=curKey(),w=wk(k),p=S.prefs;
   const c=basket(w.d.filter(Boolean)).total,miss=slots.length-Object.keys(best).length;
   if(miss)toast(miss+' repas sans recette : pas assez de plats différents qui tiennent dans ton temps et tes préférences. Allonge un peu le temps ou assouplis tes choix.');
   else if(c>B)toast('Impossible de tenir '+eur(B)+' avec ces critères : la semaine la moins chère trouvée coûte environ '+eur(c)+'.')}
-function swapOpts(i){const w=wk(curKey()),others=w.d.filter((x,j)=>x&&j!==i),B=S.prefs.budget;
-  return eligible().filter(r=>!w.d.includes(r.id)&&fits(r,i)).map(r=>{const c=basket(others.concat(r.id)).total;return{r,c,z:c>B?c:Math.random()}}).sort((a,b)=>((a.c>B)-(b.c>B))||a.z-b.z).slice(0,3)}
+function badSlots(w){const el=new Set(eligible().map(r=>r.id));return SLOTS.filter(i=>w.d[i]&&(!el.has(w.d[i])||!fits(RB[w.d[i]],i)||!S.prefs.meals[i]))}
+function swapOpts(i,seen=[]){const w=wk(curKey()),others=w.d.filter((x,j)=>x&&j!==i),B=S.prefs.budget;
+  return eligible().filter(r=>!w.d.includes(r.id)&&fits(r,i)&&!seen.includes(r.id)).map(r=>{const c=basket(others.concat(r.id)).total;return{r,c,z:c>B?c:Math.random()}}).sort((a,b)=>((a.c>B)-(b.c>B))||a.z-b.z).slice(0,3)}
 
 /* Formats */
 function frac(x){const r=Math.max(.25,Math.round(x*4)/4),i=Math.floor(r),f={0:'',.25:'¼',.5:'½',.75:'¾'}[r-i];return i?(i+(f?' '+f:'')):f}
@@ -415,13 +418,14 @@ function renderWeek(){const w=wk(curKey()),p=S.prefs,ids=w.d.filter(Boolean),b=b
   <div class="bar ${over?'over':''}"><i style="width:${pct}%"></i></div>
   <p class="msub">${wkLabel()} · ${ids.length} repas · ${fq(P(),'pièce')} portion${P()>1?'s':''} par repas · ${esc(STORES[p.store][0])}${ids.length?` · ${over?'<b style="color:var(--tomi)">'+eur(b.total-B)+' au-dessus du budget</b>':eur(B-b.total)+' de marge'}${left>.5?` · environ ${eur(left)} d'ingrédients te resteront pour la suite`:''}`:''}</p>`;
   $('#compose').textContent=ids.length?'Compléter la semaine':'Composer ma semaine';
+  const bad=badSlots(w);$('#warn').innerHTML=bad.length?`<div class="warn"><span>${bad.length} repas ne ${bad.length>1?'correspondent':'correspond'} plus à tes préférences (équipement, temps, aliments évités, repas décochés).</span><button class="b1" id="fixBad">${bad.length>1?'Les remplacer':'Le remplacer'}</button></div>`:'';
   const m=mon(),opt=SLOTS.map(s=>`<option value="${s}">${DAYS[s>>1]} ${MEALS[s&1].toLowerCase()}</option>`);
   $('#days').innerHTML=DAYS.map((dn,di)=>{const d=addD(m,di);
     return `<li class="day"><div class="dl"><b>${dn.slice(0,3)}</b><span>${d.getDate()}</span></div><div>${[0,1].map(mi=>{const i=di*2+mi,r=RB[w.d[i]],on=!!p.meals[i],lim=limitOf(i);
       const mv=r?`<select data-move="${i}" aria-label="Déplacer ce repas"><option value="">Déplacer…</option>${opt.filter((_,j)=>j!==i).join('')}</select>`:'';
       let sw='';if(openSwap&&openSwap.day===i){sw=`<div class="swap"><p>${openSwap.opts.length?'Trois idées'+(lim?' en '+lim+' min max':'')+', dans le budget quand c\'est possible :':'Aucune autre recette ne correspond à tes préférences et à ton temps.'}</p><div class="opts">${openSwap.opts.map(o=>`<button class="opt" data-pick="${i}:${o.r.id}"><b>${esc(o.r.n)}</b><span>${o.r.t} min · ${LV[o.r.l]} · semaine à ${eur(o.c)}</span></button>`).join('')}</div><div class="row">${openSwap.opts.length?`<button data-more="${i}">Autres idées</button>`:''}<button data-close="1">Fermer</button></div></div>`}
       return `<div class="meal ${on?'':'off'}"><span class="mt">${MEALS[mi]}</span>
-      <div>${r?`<button class="rn" data-open="${r.id}">${esc(r.n)}</button><div class="meta">${r.t} min${lim&&r.t>lim?' (plus long que prévu)':''} · ${LV[r.l]} · ${eur(pc(r))} la portion</div>`:`<div class="empty">${on?'Pas encore prévu':'Pas cuisiné'}</div>`}</div>
+      <div>${r?`<button class="rn" data-open="${r.id}">${esc(r.n)}</button><div class="meta">${badSlots(w).includes(i)?'<b style="color:var(--tomi)">Ne correspond plus à tes préférences</b> · ':''}${r.t} min${lim&&r.t>lim?' (plus long que prévu)':''} · ${LV[r.l]} · ${eur(pc(r))} la portion</div>`:`<div class="empty">${on?'Pas encore prévu':'Pas cuisiné'}</div>`}</div>
       <div class="da">${r?`<button class="fav" data-fav="${r.id}" aria-pressed="${S.fav.includes(r.id)}" aria-label="Favori">♥</button><button data-swap="${i}">Changer</button>${mv}<button data-del="${i}" aria-label="Retirer ce repas">✕</button>`:`<button data-swap="${i}">+ Ajouter</button>`}</div>${sw}</div>`}).join('')}</div></li>`}).join('')}
 
 /* Rendu : courses */
@@ -477,11 +481,15 @@ function dataOf(s){if(!s)return null;if(typeof s.data==='function')return s.data
 /* Événements */
 window.addEventListener('hashchange',()=>{openSwap=null;render()});
 $('#prev').onclick=()=>{off--;openSwap=null;render()};$('#next').onclick=()=>{off++;openSwap=null;render()};
-$('#compose').onclick=()=>compose(false);$('#redo').onclick=()=>compose(true);
+$('#compose').onclick=()=>compose(false);
+$('#warn').addEventListener('click',e=>{if(!e.target.closest('#fixBad'))return;const w=wk(curKey());for(const i of badSlots(w))w.d[i]=null;openSwap=null;save();if(S.prefs.meals.some(Boolean))compose(false);else render()});$('#redo').onclick=()=>compose(true);
 $('#days').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const w=wk(curKey()),ds=t.dataset;
   if(ds.open)openRecipe(ds.open);
   else if(ds.fav){toggleFav(ds.fav);renderWeek()}
-  else if(ds.swap||ds.more){const i=+(ds.swap||ds.more);openSwap={day:i,opts:swapOpts(i)};renderWeek()}
+  else if(ds.swap){const i=+ds.swap;openSwap={day:i,seen:[],opts:swapOpts(i)};renderWeek()}
+  else if(ds.more){const i=+ds.more;let seen=(openSwap&&openSwap.day===i?openSwap.seen:[]).concat(openSwap?openSwap.opts.map(o=>o.r.id):[]);let opts=swapOpts(i,seen);
+    if(!opts.length){seen=[];opts=swapOpts(i,[]);toast('Tu as vu toutes les idées possibles pour ce repas : on recommence le tour.')}
+    openSwap={day:i,seen,opts};renderWeek()}
   else if(ds.close){openSwap=null;renderWeek()}
   else if(ds.pick){const[i,id]=ds.pick.split(':');w.d[+i]=id;openSwap=null;save();renderWeek()}
   else if(ds.del){w.d[+ds.del]=null;openSwap=null;save();renderWeek()}});
