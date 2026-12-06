@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Popote – menus et courses</title>
+<meta name="theme-color" content="#d93a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Popote">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un carnet de cuisine du quotidien, franc et chaleureux, qui parle en « tu ».
+   IDEA: la planche de la semaine accrochée au frigo, sept lignes, deux repas par jour.
+   PICTURE: l'outil lui-même : le compteur de budget en grand, puis la semaine.
+   COLOUR and TYPE: rouge tomate, vert basilic, jaune d'œuf sur blanc ; Rubik.
+   LAYOUT: bandeau rouge, compteur large, liste des jours en une colonne de 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16120f);--ink:light-dark(#231a14,#f4ede6);--mut:light-dark(#6d5f54,#b5a698);--line:light-dark(#ecdfd4,#3a2f28);--card:light-dark(#fff7f0,#211a15);--tom:#d93a24;--tomi:light-dark(#d93a24,#ff6b52);--bas:light-dark(#2c7448,#62c88a);--yolk:#ffbf2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--yolk);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+.b1{background:var(--tom);color:#fff;border:0;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--tom);color:#fff;padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px}
+.logo{font-weight:800;font-size:26px;letter-spacing:-.5px;display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo svg{width:34px;height:34px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+.tabs a[aria-current=page]{background:#fff;color:var(--tom)}
+.sync{width:100%;font-size:13px;opacity:.85;margin:-6px 0 0}
+</style>
+<header class="top"><div class="wrap">
+  <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="26" rx="16" ry="9" fill="#fff"/><ellipse cx="20" cy="22" rx="16" ry="6" fill="#ffd3c8"/><circle cx="14" cy="21" r="4" fill="#ffbf2e"/><circle cx="25" cy="20" r="3" fill="#2c7448"/><rect x="29" y="6" width="3" height="16" rx="1.5" fill="#fff" transform="rotate(25 30 14)"/></svg>Popote</div>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#semaine">Ma semaine</a><a href="#courses">Courses</a><a href="#preferences">Préférences</a>
+  </nav>
+  <p class="sync" id="sync">Sauvegardé sur ce téléphone</p>
+</div></header>
+
+<style>
+.view{display:none}.view.on{display:block}
+.wkh{display:flex;align-items:center;gap:10px;padding-top:26px}
+.wkh h1{flex:1;text-align:center;font-size:clamp(22px,4vw,32px);line-height:1.1;margin:0;text-wrap:balance}
+.wkh button{width:48px;padding:0;font-size:22px}
+.meter{margin:20px 0 8px;padding:20px;border-radius:20px;background:var(--card);border:1.5px solid var(--line)}
+.mnum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mnum b{font-size:clamp(38px,8vw,52px);line-height:1;font-weight:800;white-space:nowrap}
+.mnum span{color:var(--mut);white-space:nowrap}
+.bar{height:14px;border-radius:99px;background:var(--line);margin:14px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--bas);transition:width .5s}
+.bar.over i{background:var(--tomi)}
+.msub{color:var(--mut);font-size:14px;margin:0}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 8px}
+.acts .b1{flex:1 1 220px;font-size:17px}
+#days{list-style:none;margin:8px 0 0;padding:0}
+.day{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 14px;padding:10px 0;border-bottom:1.5px solid var(--line)}
+.dl{text-align:center;line-height:1.1;padding-top:12px}
+.meal{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 0}
+.meal+.meal{border-top:1px dashed var(--line)}
+.mt{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase}
+.dl b{display:block;font-size:14px;text-transform:uppercase;color:var(--tomi);letter-spacing:.3px}
+.dl span{font-size:26px;font-weight:800}
+.rn{border:0;background:none;padding:0;min-height:0;text-align:left;font-weight:700;font-size:18px;line-height:1.25}
+.rn:hover{text-decoration:underline}
+.meta{color:var(--mut);font-size:14px}
+.empty{color:var(--mut);font-style:italic}
+.off .dl span,.off .dl b{opacity:.4}
+.da{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.da button,.da select{min-height:44px;font-size:14px}
+.da select{border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 8px;max-width:120px}
+.fav{width:44px;padding:0;font-size:20px;color:var(--mut)}
+.fav[aria-pressed=true]{color:var(--tomi);border-color:var(--tomi)}
+.swap{grid-column:1/-1;background:var(--card);border-radius:16px;padding:14px;margin-top:8px}
+.swap p{margin:0 0 10px;font-weight:500}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px}
+.opt{text-align:left;padding:12px 14px;display:flex;flex-direction:column;gap:2px;border-color:var(--bas)}
+.opt span{font-size:13px;color:var(--mut)}
+.swap .row{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.day{grid-template-columns:44px minmax(0,1fr);gap:0 10px}.meal{grid-template-columns:40px minmax(0,1fr)}.da{grid-column:1/-1;justify-content:flex-start}.dl span{font-size:22px}}
+.mg{display:grid;grid-template-columns:110px repeat(2,minmax(0,140px));gap:8px;align-items:center}
+.mg label{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer}
+.mg label:has(input:checked){border-color:var(--bas);background:color-mix(in srgb,var(--bas) 12%,transparent);font-weight:500}
+.mg input{accent-color:var(--bas);width:18px;height:18px}
+.tm{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.tm label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+</style>
+<main>
+<section class="view" id="v-semaine"><div class="wrap">
+  <div class="wkh"><button id="prev" aria-label="Semaine précédente">‹</button><h1 id="wkTitle">Ma semaine</h1><button id="next" aria-label="Semaine suivante">›</button></div>
+  <div class="meter" id="meter"></div>
+  <div class="acts"><button class="b1" id="compose">Composer ma semaine</button><button id="redo">Tout recomposer</button></div>
+  <ol id="days"></ol>
+</div></section>
+
+<style>
+.lh{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:26px}
+.lh h1{margin:0;font-size:clamp(24px,4vw,32px);line-height:1.1}
+.tot{font-size:30px;font-weight:800;white-space:nowrap}
+.ray h2{font-size:15px;color:var(--tomi);margin:24px 0 4px}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.it input{width:22px;height:22px;accent-color:var(--bas)}
+.it small{display:block;color:var(--mut);font-size:13px}
+.it .pr{font-weight:500;white-space:nowrap;text-align:right}
+.it:has(input:checked) .nm,.it:has(input:checked) .pr{text-decoration:line-through;opacity:.5}
+.addx{display:flex;gap:8px;margin-top:10px}
+.addx input{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px}
+.note{color:var(--mut);font-size:14px}
+.copyout{width:100%;min-height:160px;margin-top:10px;border-radius:12px;border:1.5px solid var(--line);padding:10px;background:var(--card);font-size:14px}
+</style>
+<section class="view" id="v-courses"><div class="wrap">
+  <div class="lh"><h1 id="lTitle">Liste de courses</h1><div class="tot" id="lTot"></div></div>
+  <p class="note" id="lSub"></p>
+  <div class="acts"><button class="b1" id="copy">Copier la liste</button><button id="share" hidden>Envoyer…</button><button id="uncheck">Tout décocher</button></div>
+  <textarea class="copyout" id="copyout" hidden readonly aria-label="Liste à copier"></textarea>
+  <div id="list"></div>
+  <div class="ray"><h2>Mes articles en plus</h2><div id="extras"></div>
+    <form class="addx" id="addx"><input id="xin" placeholder="Ex. : papier toilette, café…" aria-label="Ajouter un article"><button class="b1">Ajouter</button></form></div>
+  <div class="ray" id="pantry"></div>
+</div></section>
+
+<style>
+.pf h1{margin:26px 0 4px;font-size:clamp(24px,4vw,32px)}
+.grp{padding:18px 0;border-bottom:1.5px solid var(--line)}
+.grp h2{font-size:17px;margin:0 0 10px}
+.grp .note{margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer}
+#avoidList button{border-radius:999px;border-color:var(--tomi);color:var(--tomi);font-weight:500}
+.chips label:has(input:checked){border-color:var(--bas);background:color-mix(in srgb,var(--bas) 12%,transparent);font-weight:500}
+.chips input{accent-color:var(--bas);width:18px;height:18px}
+.num{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.num label{min-width:90px}
+.step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px}
+.step button{border:0;width:44px;padding:0;font-size:20px}
+.step output{min-width:34px;text-align:center;font-weight:700}
+.bud{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bud input[type=range]{flex:1 1 220px;accent-color:var(--tom);height:44px}
+.bud output{font-size:28px;font-weight:800;white-space:nowrap}
+.pf select,.pf input[type=text]{min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px;width:100%;max-width:420px}
+</style>
+<section class="view pf" id="v-preferences"><div class="wrap">
+  <h1>Préférences</h1>
+  <p class="note" id="pCount"></p>
+  <div class="grp"><h2>Pour combien tu cuisines</h2>
+    <div class="num"><label>Adultes</label><div class="step"><button data-st="ad:-1" aria-label="Un adulte de moins">−</button><output id="oAd"></output><button data-st="ad:1" aria-label="Un adulte de plus">+</button></div></div>
+    <div class="num" style="margin-top:8px"><label>Enfants</label><div class="step"><button data-st="kid:-1" aria-label="Un enfant de moins">−</button><output id="oKid"></output><button data-st="kid:1" aria-label="Un enfant de plus">+</button></div></div>
+    <p class="note">Une portion enfant compte pour 0,6 portion adulte.</p></div>
+  <div class="grp"><h2>Budget courses de la semaine</h2>
+    <div class="bud"><input type="range" id="budget" min="10" max="150" step="1" aria-label="Budget de la semaine"><output id="oBud"></output></div></div>
+  <div class="grp"><h2>Où tu fais tes courses</h2><select id="store" aria-label="Magasin"></select>
+    <p class="note">Les prix d'Intermarché viennent du drive de Plougonvelin, relevés le 6 décembre 2026 ; pour les autres enseignes, ils sont estimés à partir de ceux-là. Les promos et les produits au poids peuvent faire varier ton ticket.</p></div>
+  <div class="grp"><h2>Les repas que tu cuisines</h2><div class="mg" id="pMeals"></div>
+    <p class="note">Décoche un repas si tu manges dehors ou à la cantine ce jour-là.</p></div>
+  <div class="grp"><h2>Le temps que tu veux y passer</h2><div class="tm">
+    <div><label for="tMidi">Midi, en semaine</label><select id="tMidi"></select></div>
+    <div><label for="tSoir">Soir, en semaine</label><select id="tSoir"></select></div>
+    <div><label for="tWe">Le week-end</label><select id="tWe"></select></div></div>
+    <p class="note">Temps total, préparation et cuisson comprises.</p></div>
+  <div class="grp"><h2>Ce que tu manges</h2><div class="chips" id="pDiet"></div></div>
+  <div class="grp"><h2>Ce que tu évites</h2><div class="chips" id="pExcl"></div>
+    <label for="avoid" style="display:block;margin:14px 0 6px">Autres ingrédients à éviter</label>
+    <form class="addx" id="avoidForm" style="max-width:520px"><input type="text" id="avoid" placeholder="Ex. : avocat" autocomplete="off"><button class="b1">Ajouter</button></form>
+    <div class="chips" id="avoidList" style="margin-top:10px"></div><p class="note" id="avoidInfo"></p></div>
+  <div class="grp"><h2>Ton niveau en cuisine</h2><div class="chips" id="pLvl"></div></div>
+  <div class="grp"><h2>Ton équipement</h2><div class="chips" id="pEq"></div><p class="note">Seules les recettes faisables avec ce que tu as coché sont proposées. Casseroles, saladier et plat à gratin sont supposés.</p></div>
+  <p class="note" style="padding:18px 0 40px">Prix relevés sur le drive Intermarché Super Plougonvelin le 6 décembre 2026, à remettre à jour de temps en temps. Les recettes viennent d'une base intégrée de plats maison.</p>
+</div></section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center;z-index:9;padding:16px}
+.ov.on{display:flex}
+@media(min-width:700px){.ov{align-items:center}}
+.md{background:var(--bg);border-radius:22px;max-width:620px;width:100%;max-height:88vh;overflow:auto;padding:22px}
+.md h2{font-size:clamp(22px,4vw,30px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.md ul{list-style:none;padding:0;margin:0}
+.md li{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.md li .q{font-weight:700;white-space:nowrap;text-align:right}
+.md ol{padding-left:22px}.md ol li{display:list-item;border:0;padding:4px 0}
+.mh{display:flex;gap:8px;justify-content:flex-end;position:sticky;top:-22px;background:var(--bg);padding-top:4px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;max-width:min(92vw,520px);font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:10}
+.toast.on{opacity:1}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="md" id="md"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const RAYONS=['Fruits et légumes','Boucherie et volaille','Poissonnerie','Charcuterie','Crèmerie et œufs','Boulangerie','Épicerie','Surgelés'];
+const LV={1:'Facile',2:'Normal',3:'Avancé'};
+const STORES={intermarche:['Intermarché Super Plougonvelin (prix réels)',1],leclerc:['E.Leclerc (estimé)',.96],lidl:['Lidl (estimé)',.9],aldi:['Aldi (estimé)',.89],netto:['Netto (estimé)',.94],superu:['Super U (estimé)',1.01],auchan:['Auchan (estimé)',.99],carrefour:['Carrefour (estimé)',1.02],carrefourmarket:['Carrefour Market (estimé)',1.08]};
+const EXCL={boeuf:'Bœuf',volaille:'Volaille',porc:'Porc',poisson:'Poisson',fruitsmer:'Fruits de mer',champi:'Champignons',laitier:'Produits laitiers',oeuf:'Œufs',gluten:'Gluten'};
+const DIETS={tout:'Je mange de tout',sansporc:'Sans porc',pesco:'Pescétarien',vege:'Végétarien'};
+const EQ={plaque:'Plaques de cuisson',four:'Four',poele:'Poêle',cocotte:'Cocotte ou faitout',mixeur:'Mixeur',moule:'Moule à tarte'};
+const MEALS=['Midi','Soir'];
+const TIMES={15:'15 min max',20:'20 min max',30:'30 min max',45:'45 min max',60:'1 h max',90:'1 h 30 max',0:'Pas de limite'};
+
+/* Ingrédients : nom, unité, quantité du paquet, prix (€), rayon, catégories, format.
+   Prix relevés sur le drive Intermarché Super Plougonvelin le 6 décembre 2026 (produits les moins chers de qualité courante). */
+const PRICE_DATE='6 décembre 2026';
+const RAW_I={
+pates:['Spaghetti Top Budget','g',1000,.94,'Épicerie','gluten','paquet de 1 kg'],
+lasagne:['Lasagnes Fiorini','g',500,1.3,'Épicerie','gluten','boîte de 500 g'],
+riz:['Riz long étuvé Saint Eloi','g',1000,1.74,'Épicerie','','paquet de 1 kg'],
+rizrond:['Riz arborio pour risotto','g',500,1.48,'Épicerie','','paquet de 500 g'],
+semoule:['Couscous grain moyen Top Budget','g',1000,1.08,'Épicerie','gluten','boîte de 1 kg'],
+lentilles:['Lentilles vertes Saint Eloi','g',500,1.78,'Épicerie','','paquet de 500 g'],
+corail:['Lentilles corail bio Saint Eloi','g',500,2.42,'Épicerie','','paquet de 500 g'],
+nouilles:['Nouilles au blé','g',250,1.2,'Épicerie','gluten,oeuf','sachet de 250 g'],
+nouriz:['Nouilles de riz Suzi Wan','g',160,1.99,'Épicerie','','sachet de 160 g'],
+farine:['Farine T55 Top Budget','g',1000,.55,'Épicerie','gluten','paquet de 1 kg'],
+pchiche:['Pois chiches Top Budget','boîte',1,.58,'Épicerie','','boîte de 265 g égouttés'],
+hrouge:['Haricots rouges Saint Eloi','boîte',1,.76,'Épicerie','','boîte de 250 g égouttés'],
+tconc:['Tomates concassées Mutti','boîte',3,2.35,'Épicerie','','lot de 3 boîtes de 400 g'],
+mais:['Maïs doux Top Budget','boîte',1,.6,'Épicerie','','boîte de 285 g'],
+coco:['Lait de coco Kara','ml',200,1.08,'Épicerie','','brique de 20 cl'],
+thon:['Thon au naturel Odyssée','boîte',1,2.21,'Épicerie','poisson','boîte de 140 g'],
+hverts:['Haricots verts extra-fins Saint Eloi','g',440,1.38,'Épicerie','','boîte de 440 g égouttés'],
+tortilla:['Tortillas de blé','pièce',8,1.71,'Épicerie','gluten','boîte de 8 (320 g)'],
+pburger:['Pains à burger Chabrior','pièce',4,.89,'Boulangerie','gluten','paquet de 4'],
+pmie:['Pain de mie Chabrior','tranche',20,.89,'Boulangerie','gluten','sachet de 500 g'],
+baguette:['Baguette de tradition','pièce',1,.99,'Boulangerie','gluten','baguette de 250 g'],
+pbrisee:['Pâte brisée Monique Ranou','pièce',1,.65,'Crèmerie et œufs','gluten,laitier','rouleau de 230 g'],
+ppizza:['Pâte à pizza Monique Ranou','pièce',1,.99,'Crèmerie et œufs','gluten','rouleau de 260 g'],
+oeuf:['Œufs élevés au sol','pièce',12,2.99,'Crèmerie et œufs','oeuf','boîte de 12'],
+creme:['Crème fraîche épaisse légère Pâturages','ml',460,1.31,'Crèmerie et œufs','laitier','pot de 459 g'],
+lait:['Lait demi-écrémé Pâturages','ml',1000,1.06,'Crèmerie et œufs','laitier','bouteille de 1 L (vendue par 6 au drive)'],
+beurre:['Beurre doux Pâturages','g',250,2.31,'Crèmerie et œufs','laitier','barquette de 250 g'],
+emmental:['Emmental râpé Pâturages','g',200,1.65,'Crèmerie et œufs','laitier','sachet de 200 g'],
+mozza:['Mozzarella Pâturages','g',125,.93,'Crèmerie et œufs','laitier','sachet de 125 g'],
+parmesan:['Grana Padano râpé','g',100,1.49,'Crèmerie et œufs','laitier','paquet de 100 g'],
+feta:['Feta AOP','g',180,2.45,'Crèmerie et œufs','laitier','paquet de 180 g'],
+reblochon:['Demi-reblochon AOP','g',240,3.73,'Crèmerie et œufs','laitier','fromage de 240 g'],
+lardons:['Lardons fumés Monique Ranou','g',200,1.79,'Charcuterie','porc','barquette de 200 g'],
+jambon:['Jambon cuit à l\'étouffée','g',160,2.04,'Charcuterie','porc','4 tranches (160 g)'],
+saucisse:['Saucisses de Toulouse','pièce',4,4.1,'Boucherie et volaille','porc','barquette de 4 (500 g)'],
+poulet:['Filet de poulet blanc Volaé','g',480,6.62,'Boucherie et volaille','volaille','barquette de 480 g'],
+cuisse:['Cuisses de poulet Volaé','g',1050,5.66,'Boucherie et volaille','volaille','barquette de 4 (1,05 kg)'],
+hache:['Viande hachée pur bœuf 5 %','g',350,6.09,'Boucherie et volaille','boeuf','barquette de 350 g'],
+braiser:['Bœuf à bourguignon','g',600,9.54,'Boucherie et volaille','boeuf','à la coupe, 600 g'],
+saumon:['Pavés de saumon Odyssée (surgelés)','g',500,10.95,'Surgelés','poisson','4 pavés de 125 g'],
+colin:['Filets de colin d\'Alaska Findus','g',400,5.04,'Surgelés','poisson','boîte de 4 filets (400 g)'],
+crevette:['Crevettes décortiquées Odyssée','g',200,3.58,'Surgelés','fruitsmer','sachet de 200 g'],
+epinard:['Épinards hachés Saint Eloi','g',1000,1.35,'Surgelés','','sachet de 1 kg'],
+brocoli:['Brocolis en fleurettes Saint Eloi','g',675,1.89,'Surgelés','','sachet de 675 g'],
+ppois:['Petits pois bio Saint Eloi','g',600,2.52,'Surgelés','','sachet de 600 g'],
+oignon:['Oignons jaunes Petit prix','g',1500,1.69,'Fruits et légumes','','filet de 1,5 kg'],
+ail:['Ail blanc','gousse',10,1.3,'Fruits et légumes','','tête (vrac)'],
+carotte:['Carottes','g',120,.24,'Fruits et légumes','','vrac, à la pièce (≈ 120 g, 1,99 €/kg)'],
+pdt:['Pommes de terre Terroirs','g',2500,3.69,'Fruits et légumes','','filet de 2,5 kg'],
+tomate:['Tomates rondes','g',120,.36,'Fruits et légumes','','vrac, à la pièce (≈ 120 g, 2,99 €/kg)'],
+courgette:['Courgettes','g',300,.69,'Fruits et légumes','','vrac, à la pièce (≈ 300 g, 2,29 €/kg)'],
+poivron:['Poivron rouge','pièce',1,.98,'Fruits et légumes','','vrac, à la pièce'],
+aubergine:['Aubergine','pièce',1,.96,'Fruits et légumes','','vrac, à la pièce'],
+champi:['Champignons de Paris Terroirs','g',400,2.89,'Fruits et légumes','champi','barquette de 400 g'],
+poireau:['Poireaux','g',400,1.2,'Fruits et légumes','','vrac, à la pièce (≈ 400 g, 2,99 €/kg)'],
+salade:['Laitue iceberg','pièce',1,.99,'Fruits et légumes','','pièce'],
+citron:['Citron jaune','pièce',1,.42,'Fruits et légumes','','vrac, à la pièce'],
+pdouce:['Patate douce','g',500,.9,'Fruits et légumes','','vrac, à la pièce (≈ 500 g, 1,79 €/kg)'],
+choufleur:['Chou-fleur','pièce',1,2.89,'Fruits et légumes','','pièce'],
+butternut:['Courge butternut','g',1200,2.19,'Fruits et légumes','','pièce (≈ 1,2 kg)'],
+avocat:['Avocat','pièce',1,1.39,'Fruits et légumes','','pièce'],
+persil:['Persil plat','bouquet',1,.99,'Fruits et légumes','','botte']};
+const I={};for(const[k,a]of Object.entries(RAW_I))I[k]={n:a[0],u:a[1],q:a[2],p:a[3],r:a[4],c:a[5]?a[5].split(','):[],pk:a[6]};
+
+/* Recettes : nom, minutes, niveau, équipement, famille, ingrédients par portion adulte, placard, étapes */
+const RAW_R=[
+["Pâtes carbonara",20,1,"plaque,poele","pâtes","pates:110 lardons:50 oeuf:1 parmesan:20","Sel|Poivre","Fais cuire les pâtes dans l'eau salée.|Fais dorer les lardons à sec dans une poêle.|Bats les œufs avec le parmesan et beaucoup de poivre.|Hors du feu, mélange pâtes, lardons et œufs avec un peu d'eau de cuisson : la sauce doit napper sans cuire."],
+["Pâtes bolognaise",40,1,"plaque,poele","bœuf","pates:110 hache:100 tconc:0.5 oignon:50 carotte:50 ail:1","Huile d'olive|Herbes de Provence|Sel, poivre","Émince oignon, ail et carotte, fais-les revenir 5 min dans l'huile.|Ajoute la viande et fais-la dorer.|Verse les tomates et les herbes, laisse mijoter 20 min.|Sers sur les pâtes cuites."],
+["Lasagnes à la bolognaise",80,2,"plaque,four,poele","bœuf","lasagne:80 hache:100 tconc:0.5 oignon:40 lait:150 beurre:12 farine:12 emmental:25","Muscade|Sel, poivre","Prépare une bolognaise : oignon, viande puis tomates, 20 min à feu doux.|Béchamel : fais fondre le beurre, ajoute la farine puis le lait en fouettant jusqu'à ce que ça épaississe.|Alterne dans un plat plaques, bolognaise et béchamel ; finis par l'emmental.|Enfourne 35 min à 180 °C."],
+["Gratin de pâtes au jambon",35,1,"plaque,four","porc","pates:100 jambon:40 creme:50 emmental:35","Sel, poivre","Fais cuire les pâtes 2 min de moins qu'indiqué.|Mélange-les avec le jambon coupé, la crème, sel et poivre.|Couvre d'emmental et passe 15 min au four à 200 °C."],
+["Pâtes au thon et à la tomate",20,1,"plaque,poele","poisson","pates:110 thon:0.4 tconc:0.4 oignon:40 ail:0.5","Huile d'olive|Origan|Sel, poivre","Fais revenir oignon et ail dans l'huile.|Ajoute les tomates et l'origan, 10 min à feu doux.|Ajoute le thon émietté et mélange aux pâtes cuites."],
+["Pâtes courgettes, feta et citron",20,1,"plaque,poele","végé","pates:110 courgette:150 feta:40 ail:0.5 citron:0.25","Huile d'olive|Sel, poivre","Coupe les courgettes en dés, fais-les dorer 8 min avec l'ail.|Ajoute le zeste et le jus du citron.|Mélange aux pâtes avec la feta émiettée."],
+["Risotto aux champignons",35,2,"plaque,poele","végé","rizrond:90 champi:100 oignon:35 parmesan:20 beurre:10","Bouillon de légumes (cube)|Huile d'olive","Prépare environ 25 cl de bouillon chaud par personne.|Fais revenir l'oignon, ajoute le riz et remue 2 min jusqu'à ce qu'il devienne translucide.|Verse le bouillon louche par louche en remuant, environ 18 min.|Ajoute les champignons poêlés, le beurre et le parmesan hors du feu."],
+["Riz cantonais",25,1,"plaque,poele","porc","riz:80 oeuf:1 jambon:40 ppois:50 oignon:25","Sauce soja|Huile","Fais cuire le riz (l'idéal : la veille).|Fais une omelette fine et coupe-la en lanières.|Fais sauter oignon, petits pois et jambon, ajoute le riz et la sauce soja.|Ajoute l'omelette au moment de servir."],
+["Poulet curry coco et riz",30,1,"plaque,poele","volaille","poulet:120 coco:100 oignon:40 riz:75","Curry en poudre|Huile|Sel","Fais cuire le riz.|Fais revenir l'oignon, ajoute le poulet en dés et fais-le dorer.|Saupoudre de curry, verse le lait de coco et laisse mijoter 10 min."],
+["Poulet basquaise",55,2,"plaque,cocotte","volaille","cuisse:250 poivron:1 tconc:0.3 oignon:40 ail:1 riz:70","Paprika|Huile d'olive|Sel, poivre","Fais dorer les cuisses dans une cocotte et réserve-les.|Fais revenir oignon, ail et poivrons en lanières 10 min.|Remets le poulet, ajoute tomates et paprika, couvre et laisse 30 min.|Sers avec le riz."],
+["Poulet rôti et pommes de terre",65,1,"four","volaille","cuisse:250 pdt:250 ail:1","Huile d'olive|Herbes de Provence|Sel, poivre","Coupe les pommes de terre en quartiers.|Mets-les dans un plat avec les cuisses, l'ail, l'huile et les herbes.|Enfourne 50 min à 200 °C en retournant à mi-cuisson."],
+["Fajitas de poulet",25,1,"plaque,poele","volaille","tortilla:2 poulet:110 poivron:0.7 oignon:40 creme:30","Paprika|Cumin|Huile","Émince le poulet, les poivrons et l'oignon.|Fais sauter le tout à feu vif avec le paprika et le cumin.|Garnis les tortillas chaudes et ajoute une cuillère de crème."],
+["Wok de nouilles au poulet",25,1,"plaque,poele","volaille","nouilles:80 poulet:100 carotte:60 poivron:0.4 ail:0.5","Sauce soja|Huile","Fais cuire les nouilles et égoutte-les.|Fais sauter le poulet en lanières à feu vif, puis les légumes en bâtonnets.|Ajoute les nouilles, l'ail et la sauce soja, mélange 2 min."],
+["Chili con carne",45,1,"plaque,cocotte","bœuf","hache:100 hrouge:0.4 tconc:0.4 mais:0.2 oignon:40 riz:70","Cumin|Paprika|Sel","Fais revenir l'oignon puis la viande.|Ajoute les épices, les tomates, les haricots égouttés et le maïs.|Laisse mijoter 25 min et sers avec le riz."],
+["Chili sin carne",40,1,"plaque,cocotte","végé","hrouge:0.6 mais:0.3 tconc:0.4 poivron:0.4 oignon:40 riz:70","Cumin|Paprika|Sel","Fais revenir l'oignon et le poivron.|Ajoute les épices, les tomates, les haricots égouttés et le maïs.|Laisse mijoter 20 min et sers avec le riz."],
+["Burgers maison et potatoes",40,1,"plaque,four,poele","bœuf","pburger:1 hache:120 emmental:20 tomate:60 salade:0.15 oignon:20 pdt:200","Huile|Paprika|Sel, poivre","Coupe les pommes de terre en quartiers, ajoute huile et paprika, 30 min au four à 210 °C.|Façonne les steaks et cuis-les à la poêle.|Monte les burgers : pain, steak, fromage, tomate, salade, oignon."],
+["Hachis parmentier",60,2,"plaque,four,poele","bœuf","pdt:250 hache:100 oignon:40 lait:60 beurre:10 emmental:20","Sel, poivre|Muscade","Fais cuire les pommes de terre à l'eau et écrase-les avec le lait et le beurre.|Fais revenir l'oignon et la viande.|Viande au fond du plat, purée dessus, emmental, puis 20 min au four à 200 °C."],
+["Steak haché, haricots verts et purée",30,1,"plaque,poele","bœuf","hache:120 hverts:150 pdt:200 lait:50 beurre:10","Sel, poivre","Fais cuire les pommes de terre à l'eau et écrase-les avec le lait et le beurre.|Fais cuire les haricots verts 10 min puis poêle-les au beurre.|Cuis les steaks à la poêle selon ton goût."],
+["Saucisses aux lentilles",45,1,"plaque,cocotte","porc","saucisse:1.5 lentilles:70 carotte:60 oignon:30","Thym, laurier|Sel","Fais dorer les saucisses dans une cocotte.|Ajoute l'oignon et les carottes en rondelles, puis les lentilles rincées.|Couvre d'eau à hauteur, ajoute thym et laurier, 30 min à feu doux."],
+["Tartiflette",55,2,"plaque,four,poele","porc","pdt:300 lardons:60 reblochon:110 oignon:50 creme:30","Poivre","Fais cuire les pommes de terre à l'eau et coupe-les en rondelles.|Fais revenir les oignons et les lardons.|Mélange avec la crème dans un plat et pose le reblochon coupé en deux dessus.|20 min au four à 200 °C."],
+["Quiche lorraine et salade",50,1,"plaque,four,moule,poele","porc","pbrisee:0.25 lardons:40 oeuf:0.75 creme:50 lait:40 emmental:20 salade:0.15","Muscade|Vinaigrette","Étale la pâte dans un moule et parsème de lardons poêlés.|Bats œufs, crème, lait, emmental et muscade, et verse sur la pâte.|35 min au four à 180 °C. Sers avec la salade."],
+["Quiche aux poireaux",50,1,"plaque,four,moule,poele","végé","pbrisee:0.25 poireau:150 oeuf:0.75 creme:50 emmental:20 salade:0.15","Beurre ou huile|Sel, poivre","Émince les poireaux et fais-les fondre 15 min dans un peu de matière grasse.|Étale la pâte et ajoute les poireaux.|Verse les œufs battus avec la crème et l'emmental, 35 min à 180 °C."],
+["Pizza jambon champignons",30,1,"four","porc","ppizza:0.5 tconc:0.2 jambon:40 champi:50 mozza:60","Origan|Huile d'olive","Étale la pâte sur la plaque.|Étale la tomate, ajoute le jambon, les champignons émincés et la mozzarella.|15 min au four à 230 °C."],
+["Pizza margherita",30,1,"four","végé","ppizza:0.5 tconc:0.25 mozza:80 tomate:50","Origan|Huile d'olive","Étale la pâte et la sauce tomate.|Ajoute la mozzarella et les rondelles de tomate.|15 min au four à 230 °C, filet d'huile à la sortie."],
+["Saumon, riz et brocolis",25,1,"plaque,poele","poisson","saumon:125 riz:75 brocoli:150 citron:0.25","Huile d'olive|Sel, poivre","Fais cuire le riz et les brocolis.|Poêle le saumon 4 min côté peau, 2 min de l'autre.|Arrose de citron."],
+["Papillote de colin aux légumes",35,1,"plaque,four","poisson","colin:130 courgette:100 carotte:80 citron:0.25 riz:70","Huile d'olive|Sel, poivre","Taille la courgette et la carotte en fins bâtonnets.|Dépose légumes, poisson, citron et huile sur du papier cuisson et ferme.|20 min au four à 200 °C. Sers avec le riz."],
+["Curry de crevettes au lait de coco",25,1,"plaque,poele","poisson","crevette:90 coco:100 tconc:0.2 oignon:30 riz:75","Curry en poudre|Huile","Fais cuire le riz.|Fais revenir l'oignon, ajoute le curry, les tomates et le lait de coco, 8 min.|Ajoute les crevettes : 3 min de cuisson suffisent."],
+["Tortilla espagnole et salade",40,2,"plaque,poele","œufs","oeuf:2 pdt:200 oignon:50 salade:0.15","Huile d'olive|Sel","Fais confire pommes de terre et oignon en fines tranches dans l'huile, 20 min à feu doux.|Égoutte et mélange aux œufs battus salés.|Cuis à la poêle 5 min, retourne avec une assiette, puis encore 3 min."],
+["Shakshuka",30,1,"plaque,poele","œufs","oeuf:2 tconc:0.5 poivron:0.5 oignon:40 baguette:0.25","Cumin|Paprika|Huile d'olive","Fais revenir l'oignon et le poivron 10 min.|Ajoute les tomates et les épices, 10 min.|Creuse des puits, casse les œufs dedans et couvre 6 min. Sers avec le pain."],
+["Curry de pois chiches aux épinards",30,1,"plaque,poele","végé","pchiche:0.5 epinard:120 coco:100 tconc:0.25 oignon:30 riz:70","Curry en poudre|Huile","Fais cuire le riz.|Fais revenir l'oignon avec le curry, ajoute les tomates et le lait de coco.|Ajoute les pois chiches et les épinards, 10 min à feu doux."],
+["Dahl de lentilles corail",30,1,"plaque,cocotte","végé","corail:80 coco:100 tconc:0.25 oignon:40 riz:60","Curry|Cumin|Sel","Fais revenir l'oignon avec les épices.|Ajoute les lentilles rincées, les tomates, le lait de coco et deux fois leur volume d'eau.|20 min à feu doux. Sers avec le riz."],
+["Soupe de légumes et tartines gratinées",40,1,"plaque,mixeur","végé","carotte:100 pdt:100 poireau:100 oignon:30 baguette:0.25 emmental:30","Bouillon (cube)|Sel, poivre","Coupe les légumes et couvre-les de bouillon, 25 min.|Mixe.|Fais gratiner les tartines d'emmental à la poêle couverte ou au four."],
+["Velouté de butternut et croûtons",45,1,"plaque,mixeur,poele","végé","butternut:300 oignon:30 creme:20 baguette:0.2","Bouillon (cube)|Muscade","Épluche la courge et coupe-la en cubes.|Fais-la cuire avec l'oignon dans le bouillon 25 min, puis mixe avec la crème.|Fais dorer des dés de pain à la poêle pour les croûtons."],
+["Gratin dauphinois et salade",75,2,"plaque,four","végé","pdt:300 creme:80 lait:80 ail:0.5 salade:0.2","Muscade|Sel, poivre","Coupe les pommes de terre en fines rondelles, sans les laver.|Fais-les frémir 10 min dans le lait et la crème avec l'ail et la muscade.|Verse dans un plat, 50 min au four à 170 °C."],
+["Ratatouille et semoule",60,2,"plaque,cocotte","végé","courgette:120 aubergine:0.4 poivron:0.4 tomate:120 oignon:40 ail:0.5 semoule:70","Huile d'olive|Herbes de Provence","Coupe tous les légumes en dés.|Fais revenir l'oignon et le poivron, puis l'aubergine et la courgette.|Ajoute les tomates, l'ail et les herbes, 35 min à couvert.|Sers avec la semoule."],
+["Couscous au poulet",70,2,"plaque,cocotte","volaille","cuisse:200 semoule:80 carotte:80 courgette:80 pchiche:0.25 oignon:30","Ras el hanout|Concentré de tomate|Sel","Fais dorer le poulet dans une cocotte avec l'oignon.|Ajoute les épices, le concentré, les carottes et environ 25 cl d'eau par personne, 30 min.|Ajoute les courgettes et les pois chiches, 15 min.|Sers sur la semoule gonflée à l'eau bouillante."],
+["Quesadillas haricots et maïs",20,1,"plaque,poele","végé","tortilla:2 hrouge:0.3 mais:0.2 emmental:40 avocat:0.5","Cumin|Sel","Écrase grossièrement les haricots avec le cumin.|Garnis une tortilla de haricots, maïs et fromage, et ferme avec l'autre.|Dore 3 min par face à la poêle. Sers avec l'avocat."],
+["Croque-monsieur et salade",20,1,"plaque,poele","porc","pmie:4 jambon:40 emmental:30 beurre:10 salade:0.2","Vinaigrette","Beurre les tranches de pain côté extérieur.|Garnis de jambon et d'emmental.|Dore 3 min par face à la poêle couverte."],
+["Gratin de chou-fleur au jambon",50,2,"plaque,four","porc","choufleur:0.35 lait:120 beurre:10 farine:10 emmental:25 jambon:30","Muscade|Sel, poivre","Fais cuire le chou-fleur en bouquets 10 min à l'eau.|Prépare une béchamel avec le beurre, la farine et le lait.|Mets chou-fleur, jambon, béchamel et emmental dans un plat, 20 min à 200 °C."],
+["Patates douces rôties, pois chiches et feta",40,1,"four","végé","pdouce:250 pchiche:0.35 feta:40 citron:0.2","Huile d'olive|Cumin","Coupe les patates douces en cubes, ajoute huile et cumin.|Ajoute les pois chiches égouttés, 30 min au four à 200 °C.|Parsème de feta et arrose de citron."],
+["Poulet à la moutarde et haricots verts",30,1,"plaque,poele","volaille","poulet:120 creme:50 hverts:150 riz:60","Moutarde|Sel, poivre","Fais cuire le riz et les haricots verts.|Fais dorer le poulet en morceaux à la poêle.|Ajoute la crème mélangée à une cuillère de moutarde par personne, 5 min."],
+["Bœuf carottes",150,3,"plaque,cocotte","bœuf","braiser:150 carotte:150 oignon:40 pdt:150","Bouillon (cube)|Thym, laurier|Farine","Coupe la viande en cubes et fais-la dorer en cocotte.|Ajoute les oignons et une cuillère de farine, puis le bouillon à hauteur, le thym et le laurier.|Couvre et laisse mijoter 1 h 30.|Ajoute les carottes puis les pommes de terre, encore 40 min."],
+["Pad thaï aux crevettes",30,2,"plaque,poele","poisson","nouriz:60 crevette:70 oeuf:1 carotte:50 citron:0.25 persil:0.2","Sauce soja|Sucre|Huile","Fais tremper les nouilles 10 min dans l'eau chaude.|Fais sauter carottes et crevettes, pousse-les sur le côté et brouille les œufs.|Ajoute les nouilles, la sauce soja, une pincée de sucre et le citron. Parsème d'herbes."],
+["Salade niçoise",30,1,"plaque","poisson","thon:0.4 oeuf:1 tomate:120 hverts:80 pdt:120 salade:0.2","Vinaigrette|Olives (facultatif)","Fais cuire les pommes de terre, les haricots verts et les œufs (9 min).|Coupe les tomates et les pommes de terre.|Assemble sur la salade avec le thon et les œufs, et assaisonne."],
+["Salade de pâtes au thon et maïs",15,1,"plaque","poisson","pates:80 thon:0.35 mais:0.3 tomate:80","Vinaigrette|Sel, poivre","Fais cuire les pâtes et passe-les sous l'eau froide.|Ajoute le thon émietté, le maïs égoutté et les tomates en dés.|Assaisonne. Ça se garde 2 jours au frais, pratique à emporter."],
+["Wraps poulet et crudités",15,1,"plaque,poele","volaille","tortilla:2 poulet:90 carotte:50 salade:0.15 creme:20","Curry ou paprika|Sel","Fais dorer le poulet en lanières avec l'épice.|Râpe la carotte, émince la salade.|Tartine les tortillas de crème, garnis et roule bien serré."],
+["Salade de lentilles, feta et carottes",25,1,"plaque","végé","lentilles:70 feta:40 carotte:70 oignon:15","Vinaigrette moutardée","Fais cuire les lentilles 20 min à l'eau non salée, égoutte.|Râpe les carottes, émince finement l'oignon.|Mélange avec la feta en dés et la vinaigrette, tiède ou froid."],
+["Taboulé aux pois chiches",15,1,"plaque","végé","semoule:70 pchiche:0.3 tomate:100 citron:0.25 persil:0.2","Huile d'olive|Menthe séchée|Sel","Verse le même volume d'eau bouillante salée sur la semoule, couvre 5 min et égraine.|Ajoute tomates en dés, pois chiches, herbes hachées.|Arrose de citron et d'huile d'olive."],
+["Omelette aux champignons et salade",15,1,"plaque,poele","œufs","oeuf:2 champi:80 emmental:15 salade:0.15","Beurre|Sel, poivre","Fais sauter les champignons émincés au beurre.|Verse les œufs battus salés, ajoute l'emmental.|Plie l'omelette encore baveuse. Sers avec la salade."],
+["Bowl riz, avocat et œuf",20,1,"plaque","œufs","riz:70 avocat:0.5 oeuf:1 mais:0.2 carotte:50","Sauce soja|Sésame (facultatif)","Fais cuire le riz et l'œuf 7 min (mollet).|Râpe la carotte, coupe l'avocat.|Dresse en bol avec le maïs et un filet de sauce soja."],
+["Sandwich jambon-beurre crudités",5,1,"","porc","baguette:0.5 jambon:40 beurre:10 tomate:60 salade:0.1","","Ouvre la demi-baguette et beurre-la.|Ajoute le jambon, les rondelles de tomate et la salade."]];
+const R=RAW_R.map((a,i)=>({id:'r'+(i+1),n:a[0],t:a[1],l:a[2],eq:a[3]?a[3].split(','):[],m:a[4],ing:a[5].split(' ').map(x=>{const[k,v]=x.split(':');return[k,+v]}),pl:a[6]?a[6].split('|'):[],st:a[7].split('|')}));
+const RB=Object.fromEntries(R.map(r=>[r.id,r]));
+
+/* État */
+const SLOTS=[...Array(14).keys()];
+const DEF={prefs:{v:3,ad:1,kid:0,budget:45,store:'intermarche',meals:Array(14).fill(1),tMidi:30,tSoir:45,tWe:0,diet:'tout',excl:[],avoid:'',lvl:2,eq:Object.keys(EQ)},weeks:{},fav:[],t:0};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function norm(o){const s=clone(DEF);if(o&&typeof o==='object'){const op=o.prefs||{};Object.assign(s.prefs,op);
+  if(!op.v){s.prefs.v=2;s.prefs.meals=Array.isArray(op.days)?op.days.flatMap(x=>[1,x?1:0]):Array(14).fill(1);delete s.prefs.days;s.prefs.eq=[...new Set((op.eq||[]).concat(['plaque','poele','cocotte','moule']))];if(op.budget===30||op.budget==null)s.prefs.budget=45}
+  s.weeks=o.weeks&&typeof o.weeks==='object'?o.weeks:{};s.fav=Array.isArray(o.fav)?o.fav:[];s.t=+o.t||0}if((s.prefs.v||0)<3){if(s.prefs.store==='leclerc')s.prefs.store='intermarche';s.prefs.v=3}if(!STORES[s.prefs.store])s.prefs.store='intermarche';return s}
+let S=clone(DEF);
+try{const raw=localStorage.getItem('popote');if(raw)S=norm(JSON.parse(raw))}catch(e){}
+let off=new Date().getDay()===0?1:0,openSwap=null,ref=null,writing=false,pending=false,timer=0;
+
+const pad=n=>String(n).padStart(2,'0');
+function monday(d){d=new Date(d.getFullYear(),d.getMonth(),d.getDate());d.setDate(d.getDate()-(d.getDay()+6)%7);return d}
+function addD(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const mon=()=>addD(monday(new Date()),off*7);
+const curKey=()=>keyOf(mon());
+function wk(k){const w=S.weeks[k]||(S.weeks[k]={d:Array(14).fill(null),ck:{},ex:[]});w.d=(w.d||[]).map(x=>RB[x]?x:null);if(w.d.length===7)w.d=w.d.flatMap(x=>[null,x]);while(w.d.length<14)w.d.push(null);w.d.length=14;w.ck=w.ck||{};w.ex=w.ex||[];return w}
+
+const P=()=>Math.max(1,S.prefs.ad+.6*S.prefs.kid);
+const coef=()=>STORES[S.prefs.store][1];
+function basket(ids){const need={};for(const id of ids){const r=RB[id];if(r)for(const[k,v]of r.ing)need[k]=(need[k]||0)+v*P()}
+  let total=0,used=0;const lines=Object.entries(need).map(([k,q])=>{const g=I[k];const packs=Math.max(1,Math.ceil(q/g.q-1e-6));const cost=packs*g.p*coef();total+=cost;used+=q/g.q*g.p*coef();return{k,q,packs,cost}});
+  return{lines,total,used}}
+const pc=r=>r.ing.reduce((s,[k,v])=>s+v/I[k].q*I[k].p,0)*coef();
+function banned(){const p=S.prefs,b=new Set(p.excl);if(p.diet==='vege')['porc','boeuf','volaille','poisson','fruitsmer'].forEach(x=>b.add(x));if(p.diet==='pesco')['porc','boeuf','volaille'].forEach(x=>b.add(x));if(p.diet==='sansporc')b.add('porc');return b}
+function limitOf(i){const p=S.prefs;return +((i>>1)>=5?p.tWe:(i&1?p.tSoir:p.tMidi))||0}
+const fits=(r,i)=>{const l=limitOf(i);return !l||r.t<=l};
+const fold=s=>s.toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const avoidList=()=>S.prefs.avoid.split(',').map(s=>s.trim()).filter(Boolean);
+const avoidKeys=()=>avoidList().map(s=>{s=fold(s);return s.length>3?s.replace(/[sx]$/,''):s});
+function eligible(){const p=S.prefs,b=banned(),av=avoidKeys();
+  return R.filter(r=>r.l<=p.lvl&&r.eq.every(e=>p.eq.includes(e))&&!av.some(a=>fold(r.n).includes(a))&&r.ing.every(([k])=>!I[k].c.some(c=>b.has(c))&&!av.some(a=>fold(I[k].n).includes(a))))}
+/* Tire une recette par créneau : on commence par les créneaux les plus courts en temps */
+function draw(slots,pool,taken){const order=pool.map(r=>({r,w:Math.random()**(1/(S.fav.includes(r.id)?3:1))})).sort((a,b)=>b.w-a.w).map(x=>x.r);
+  const used=new Set(taken),res={};for(const s of slots.slice().sort((a,b)=>(limitOf(a)||999)-(limitOf(b)||999))){const r=order.find(r=>!used.has(r.id)&&fits(r,s));if(r){res[s]=r;used.add(r.id)}}return res}
+
+function compose(all){const k=curKey(),w=wk(k),p=S.prefs;
+  if(!p.meals.some(Boolean)){toast('Choisis au moins un repas dans tes préférences.');return}
+  if(all)w.d=w.d.map((x,i)=>p.meals[i]?null:x);
+  const slots=SLOTS.filter(i=>p.meals[i]&&!w.d[i]);
+  if(!slots.length){toast('Tous tes repas sont déjà prévus. « Tout recomposer » repart de zéro.');return}
+  const fixed=w.d.filter(Boolean),pool=eligible().filter(r=>!fixed.includes(r.id));
+  if(!pool.length){toast('Aucune recette ne correspond à tes préférences : assouplis-les un peu.');return}
+  let best=null,bs=Infinity;const B=p.budget;
+  const score=res=>{const ids=fixed.concat(Object.values(res).map(r=>r.id)),c=basket(ids).total;const seen={};let dup=0;for(const id of ids){const m=RB[id].m;if(seen[m])dup++;seen[m]=1}
+    return (c>B?100+(c-B)*10:0)+c*.15+dup*1.2-ids.filter(id=>S.fav.includes(id)).length*.8+(slots.length-Object.keys(res).length)*50};
+  for(let t=0;t<200;t++){const res=draw(slots,pool,fixed),sc=score(res)+Math.random()*3;if(sc<bs){bs=sc;best=res}}
+  /* Recherche locale : on remplace un plat à la fois tant que la semaine devient moins chère ou plus variée */
+  bs=score(best);for(let pass=0;pass<3;pass++){let better=false;
+    for(const s of Object.keys(best)){for(const r of pool){if(!fits(r,+s)||Object.values(best).includes(r))continue;const tr={...best,[s]:r};const sc=score(tr);if(sc<bs-.01){bs=sc;best=tr;better=true}}}
+    if(!better)break}
+  for(const[s,r]of Object.entries(best))w.d[+s]=r.id;openSwap=null;save();render();
+  const c=basket(w.d.filter(Boolean)).total,miss=slots.length-Object.keys(best).length;
+  if(miss)toast(miss+' repas sans recette : pas assez de plats différents qui tiennent dans ton temps et tes préférences. Allonge un peu le temps ou assouplis tes choix.');
+  else if(c>B)toast('Impossible de tenir '+eur(B)+' avec ces critères : la semaine la moins chère trouvée coûte environ '+eur(c)+'.')}
+function swapOpts(i){const w=wk(curKey()),others=w.d.filter((x,j)=>x&&j!==i),B=S.prefs.budget;
+  return eligible().filter(r=>!w.d.includes(r.id)&&fits(r,i)).map(r=>{const c=basket(others.concat(r.id)).total;return{r,c,z:c>B?c:Math.random()}}).sort((a,b)=>((a.c>B)-(b.c>B))||a.z-b.z).slice(0,3)}
+
+/* Formats */
+function frac(x){const r=Math.max(.25,Math.round(x*4)/4),i=Math.floor(r),f={0:'',.25:'¼',.5:'½',.75:'¾'}[r-i];return i?(i+(f?' '+f:'')):f}
+function fq(q,u){const k=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:2});
+  if(u==='g')return q>=1000?k(q/1000)+' kg':Math.max(5,Math.round(q/5)*5)+' g';
+  if(u==='ml')return q>=1000?k(q/1000)+' L':Math.max(1,Math.round(q/10))+' cl';
+  const f=frac(q);return u==='pièce'?f:f+' '+u+(Math.round(q*4)/4>1?'s':'')}
+function wkLabel(){const a=mon(),b=addD(a,6);return 'Semaine du '+a.getDate()+(a.getMonth()!==b.getMonth()?' '+MONTHS[a.getMonth()]:'')+' au '+b.getDate()+' '+MONTHS[b.getMonth()]}
+
+/* Rendu : semaine */
+function renderWeek(){const w=wk(curKey()),p=S.prefs,ids=w.d.filter(Boolean),b=basket(ids),B=p.budget;
+  $('#wkTitle').textContent=off===0?'Cette semaine':off===1?'La semaine prochaine':wkLabel();
+  $('#wkTitle').title=wkLabel();
+  const pct=Math.min(100,b.total/B*100),over=b.total>B,left=b.total-b.used;
+  $('#meter').innerHTML=`<div class="mnum"><b>${eur(b.total)}</b><span>de courses estimées, sur ${eur(B)} de budget</span></div>
+  <div class="bar ${over?'over':''}"><i style="width:${pct}%"></i></div>
+  <p class="msub">${wkLabel()} · ${ids.length} repas · ${fq(P(),'pièce')} portion${P()>1?'s':''} par repas · ${esc(STORES[p.store][0])}${ids.length?` · ${over?'<b style="color:var(--tomi)">'+eur(b.total-B)+' au-dessus du budget</b>':eur(B-b.total)+' de marge'}${left>.5?` · environ ${eur(left)} d'ingrédients te resteront pour la suite`:''}`:''}</p>`;
+  $('#compose').textContent=ids.length?'Compléter la semaine':'Composer ma semaine';
+  const m=mon(),opt=SLOTS.map(s=>`<option value="${s}">${DAYS[s>>1]} ${MEALS[s&1].toLowerCase()}</option>`);
+  $('#days').innerHTML=DAYS.map((dn,di)=>{const d=addD(m,di);
+    return `<li class="day"><div class="dl"><b>${dn.slice(0,3)}</b><span>${d.getDate()}</span></div><div>${[0,1].map(mi=>{const i=di*2+mi,r=RB[w.d[i]],on=!!p.meals[i],lim=limitOf(i);
+      const mv=r?`<select data-move="${i}" aria-label="Déplacer ce repas"><option value="">Déplacer…</option>${opt.filter((_,j)=>j!==i).join('')}</select>`:'';
+      let sw='';if(openSwap&&openSwap.day===i){sw=`<div class="swap"><p>${openSwap.opts.length?'Trois idées'+(lim?' en '+lim+' min max':'')+', dans le budget quand c\'est possible :':'Aucune autre recette ne correspond à tes préférences et à ton temps.'}</p><div class="opts">${openSwap.opts.map(o=>`<button class="opt" data-pick="${i}:${o.r.id}"><b>${esc(o.r.n)}</b><span>${o.r.t} min · ${LV[o.r.l]} · semaine à ${eur(o.c)}</span></button>`).join('')}</div><div class="row">${openSwap.opts.length?`<button data-more="${i}">Autres idées</button>`:''}<button data-close="1">Fermer</button></div></div>`}
+      return `<div class="meal ${on?'':'off'}"><span class="mt">${MEALS[mi]}</span>
+      <div>${r?`<button class="rn" data-open="${r.id}">${esc(r.n)}</button><div class="meta">${r.t} min${lim&&r.t>lim?' (plus long que prévu)':''} · ${LV[r.l]} · ${eur(pc(r))} la portion</div>`:`<div class="empty">${on?'Pas encore prévu':'Pas cuisiné'}</div>`}</div>
+      <div class="da">${r?`<button class="fav" data-fav="${r.id}" aria-pressed="${S.fav.includes(r.id)}" aria-label="Favori">♥</button><button data-swap="${i}">Changer</button>${mv}<button data-del="${i}" aria-label="Retirer ce repas">✕</button>`:`<button data-swap="${i}">+ Ajouter</button>`}</div>${sw}</div>`}).join('')}</div></li>`}).join('')}
+
+/* Rendu : courses */
+function renderList(){const w=wk(curKey()),ids=w.d.filter(Boolean),b=basket(ids);
+  $('#lTitle').textContent='Liste de courses';$('#lTot').textContent=ids.length?eur(b.total):'';
+  $('#lSub').textContent=ids.length?wkLabel()+' · '+ids.length+' repas · prix estimés chez '+STORES[S.prefs.store][0]+'. Coche au fil des rayons.':'Compose d\'abord ta semaine : la liste se remplit toute seule.';
+  $('#list').innerHTML=RAYONS.map(ry=>{const ls=b.lines.filter(l=>I[l.k].r===ry).sort((a,c)=>I[a.k].n.localeCompare(I[c.k].n));if(!ls.length)return'';
+    return `<div class="ray"><h2>${ry}</h2>${ls.map(l=>{const g=I[l.k];return `<label class="it"><input type="checkbox" data-ck="${l.k}" ${w.ck[l.k]?'checked':''}><span class="nm">${esc(g.n)}<small>Besoin : ${fq(l.q,g.u)} · à acheter : ${l.packs} × ${esc(g.pk)}</small></span><span class="pr">${eur(l.cost)}</span></label>`}).join('')}</div>`}).join('');
+  $('#extras').innerHTML=w.ex.map((x,i)=>`<label class="it"><input type="checkbox" data-ex="${i}" ${x.d?'checked':''}><span class="nm">${esc(x.t)}</span><button type="button" data-rmx="${i}" aria-label="Supprimer" style="min-height:36px">✕</button></label>`).join('')||'<p class="note">Rien pour l\'instant.</p>';
+  const pl=[...new Set(ids.flatMap(id=>RB[id].pl))].sort((a,c)=>a.localeCompare(c));
+  $('#pantry').innerHTML=pl.length?`<h2>À vérifier dans ton placard (non compté)</h2>${pl.map(x=>`<label class="it"><input type="checkbox" data-ck="pl:${esc(x)}" ${w.ck['pl:'+x]?'checked':''}><span class="nm">${esc(x)}</span><span></span></label>`).join('')}`:''}
+function listText(){const w=wk(curKey()),b=basket(w.d.filter(Boolean));let t='Courses – '+wkLabel().toLowerCase()+' ('+eur(b.total)+' estimés)\n';
+  for(const ry of RAYONS){const ls=b.lines.filter(l=>I[l.k].r===ry&&!w.ck[l.k]);if(ls.length)t+='\n'+ry+'\n'+ls.map(l=>'- '+I[l.k].n+' : '+l.packs+' × '+I[l.k].pk).join('\n')+'\n'}
+  const ex=w.ex.filter(x=>!x.d);if(ex.length)t+='\nEn plus\n'+ex.map(x=>'- '+x.t).join('\n')+'\n';return t}
+
+/* Rendu : préférences */
+function chips(el,type,name,items,isOn){$(el).innerHTML=Object.entries(items).map(([v,l])=>`<label><input type="${type}" name="${name}" value="${v}" ${isOn(v)?'checked':''}>${l}</label>`).join('')}
+function renderPrefs(){const p=S.prefs;$('#oAd').textContent=p.ad;$('#oKid').textContent=p.kid;$('#budget').value=p.budget;$('#oBud').textContent=eur(p.budget);
+  $('#store').innerHTML=Object.entries(STORES).map(([k,[n]])=>`<option value="${k}" ${k===p.store?'selected':''}>${n}</option>`).join('');
+  $('#pMeals').innerHTML='<span></span><b class="mt" style="text-align:center">Midi</b><b class="mt" style="text-align:center">Soir</b>'+DAYS.map((d,di)=>`<span>${d}</span>`+[0,1].map(mi=>{const i=di*2+mi;return `<label><input type="checkbox" name="meal" value="${i}" ${p.meals[i]?'checked':''} aria-label="${d} ${MEALS[mi].toLowerCase()}">${MEALS[mi]}</label>`}).join('')).join('');
+  for(const id of ['tMidi','tSoir','tWe'])$('#'+id).innerHTML=Object.entries(TIMES).sort((a,b)=>(+a[0]||999)-(+b[0]||999)).map(([v,l])=>`<option value="${v}" ${+p[id]===+v?'selected':''}>${l}</option>`).join('');
+  chips('#pDiet','radio','diet',DIETS,v=>p.diet===v);chips('#pExcl','checkbox','excl',EXCL,v=>p.excl.includes(v));
+  chips('#pLvl','radio','lvl',{1:'Facile',2:'Normal',3:'Avancé'},v=>p.lvl==v);chips('#pEq','checkbox','eq',EQ,v=>p.eq.includes(v));
+  const al=avoidList();$('#avoidList').innerHTML=al.map((x,i)=>`<button type="button" data-rmav="${i}" aria-label="Retirer ${esc(x)}">${esc(x)} ✕</button>`).join('');
+  if(al.length){const keys=avoidKeys(),hit=R.filter(r=>keys.some(a=>fold(r.n).includes(a)||r.ing.some(([k])=>fold(I[k].n).includes(a)))).length;$('#avoidInfo').textContent=hit?hit+' recette'+(hit>1?'s':'')+' écartée'+(hit>1?'s':'')+' à cause de cette liste.':'Aucune recette ne contient ces ingrédients pour l\'instant.'}else $('#avoidInfo').textContent='';
+  const n=eligible().length;$('#pCount').textContent=n+' recette'+(n>1?'s':'')+' sur '+R.length+' correspondent à tes choix.'}
+
+function render(){const v=(location.hash||'#semaine').slice(1),view=['semaine','courses','preferences'].includes(v)?v:'semaine';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.hash==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(view==='semaine')renderWeek();else if(view==='courses')renderList();else renderPrefs()}
+
+/* Fiche recette */
+function openRecipe(id){const r=RB[id];if(!r)return;
+  $('#md').innerHTML=`<div class="mh"><button class="fav" data-fav="${r.id}" aria-pressed="${S.fav.includes(r.id)}" aria-label="Favori">♥</button><button data-x="1">Fermer</button></div>
+  <h2 id="mTitle">${esc(r.n)}</h2><p class="note">${r.t} min · ${LV[r.l]}${r.eq.length?' · '+r.eq.map(e=>EQ[e]).join(', '):''} · pour ${fq(P(),'pièce')} portion${P()>1?'s':''} · ${eur(pc(r)*P())} au total</p>
+  <ul>${r.ing.map(([k,v])=>`<li><span class="q">${fq(v*P(),I[k].u)}</span><span>${esc(I[k].n)}</span></li>`).join('')}</ul>
+  <p class="note">Du placard : ${r.pl.map(esc).join(', ')}.</p><h3>Préparation</h3><ol>${r.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
+  $('#ov').classList.add('on');$('#md [data-x]').focus()}
+const closeM=()=>$('#ov').classList.remove('on');
+
+let tt=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4500)}
+function toggleFav(id){const i=S.fav.indexOf(id);if(i<0)S.fav.push(id);else S.fav.splice(i,1);save()}
+
+/* Sauvegarde : appareil, puis compte Claude si disponible */
+function prune(){const lim=keyOf(addD(monday(new Date()),-56));for(const k of Object.keys(S.weeks))if(k<lim)delete S.weeks[k]}
+function save(){S.t=Date.now();prune();try{localStorage.setItem('popote',JSON.stringify(S))}catch(e){}clearTimeout(timer);timer=setTimeout(push,800)}
+async function push(){if(!ref)return;if(writing){pending=true;return}writing=true;
+  try{await ref.set({json:JSON.stringify(S),t:S.t});$('#sync').textContent='Sauvegardé sur ton compte Claude'}catch(e){$('#sync').textContent='Sauvegardé sur cet appareil'}
+  writing=false;if(pending){pending=false;push()}}
+function dataOf(s){if(!s)return null;if(typeof s.data==='function')return s.data();if(s.data&&typeof s.data==='object')return s.data;return s}
+
+/* Événements */
+window.addEventListener('hashchange',()=>{openSwap=null;render()});
+$('#prev').onclick=()=>{off--;openSwap=null;render()};$('#next').onclick=()=>{off++;openSwap=null;render()};
+$('#compose').onclick=()=>compose(false);$('#redo').onclick=()=>compose(true);
+$('#days').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const w=wk(curKey()),ds=t.dataset;
+  if(ds.open)openRecipe(ds.open);
+  else if(ds.fav){toggleFav(ds.fav);renderWeek()}
+  else if(ds.swap||ds.more){const i=+(ds.swap||ds.more);openSwap={day:i,opts:swapOpts(i)};renderWeek()}
+  else if(ds.close){openSwap=null;renderWeek()}
+  else if(ds.pick){const[i,id]=ds.pick.split(':');w.d[+i]=id;openSwap=null;save();renderWeek()}
+  else if(ds.del){w.d[+ds.del]=null;openSwap=null;save();renderWeek()}});
+$('#days').addEventListener('change',e=>{const s=e.target;if(!s.dataset.move||s.value==='')return;const w=wk(curKey()),i=+s.dataset.move,j=+s.value;[w.d[i],w.d[j]]=[w.d[j],w.d[i]];openSwap=null;save();renderWeek()});
+document.querySelector('#v-courses').addEventListener('change',e=>{const t=e.target,w=wk(curKey());if(t.dataset.ck){w.ck[t.dataset.ck]=t.checked;save()}else if(t.dataset.ex){w.ex[+t.dataset.ex].d=t.checked;save()}});
+$('#extras').addEventListener('click',e=>{const b=e.target.closest('[data-rmx]');if(!b)return;e.preventDefault();wk(curKey()).ex.splice(+b.dataset.rmx,1);save();renderList()});
+$('#addx').addEventListener('submit',e=>{e.preventDefault();const v=$('#xin').value.trim();if(!v)return;wk(curKey()).ex.push({t:v.slice(0,80),d:false});$('#xin').value='';save();renderList()});
+$('#uncheck').onclick=()=>{const w=wk(curKey());w.ck={};w.ex.forEach(x=>x.d=false);save();renderList()};
+$('#copy').onclick=async()=>{const t=listText(),o=$('#copyout');try{await navigator.clipboard.writeText(t);toast('Liste copiée : colle-la dans tes notes ou un message.');o.hidden=true}catch(e){o.value=t;o.hidden=false;o.select();toast('Sélectionne le texte ci-dessous et copie-le.')}};
+document.querySelector('#v-preferences').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const[f,d]=b.dataset.st.split(':');const p=S.prefs;p[f]=Math.max(f==='ad'?1:0,Math.min(12,p[f]+ +d));save();renderPrefs()});
+$('#budget').addEventListener('input',e=>{S.prefs.budget=+e.target.value;$('#oBud').textContent=eur(S.prefs.budget);save()});
+$('#store').addEventListener('change',e=>{S.prefs.store=e.target.value;save()});
+for(const id of ['tMidi','tSoir','tWe'])$('#'+id).addEventListener('change',e=>{S.prefs[id]=+e.target.value;save();renderPrefs()});
+$('#avoidForm').addEventListener('submit',e=>{e.preventDefault();const add=$('#avoid').value.split(',').map(s=>s.trim().slice(0,40)).filter(Boolean);if(!add.length)return;
+  const cur=avoidList();for(const a of add)if(!cur.some(c=>fold(c)===fold(a)))cur.push(a);S.prefs.avoid=cur.join(', ').slice(0,400);$('#avoid').value='';save();renderPrefs();toast(add.join(', ')+' : ajouté à ce que tu évites.')});
+$('#avoidList').addEventListener('click',e=>{const b=e.target.closest('[data-rmav]');if(!b)return;const cur=avoidList();cur.splice(+b.dataset.rmav,1);S.prefs.avoid=cur.join(', ');save();renderPrefs()});
+document.querySelector('#v-preferences').addEventListener('change',e=>{const t=e.target,p=S.prefs;if(!t.name)return;
+  if(t.name==='meal')p.meals[+t.value]=t.checked?1:0;
+  else if(t.name==='diet')p.diet=t.value;
+  else if(t.name==='lvl')p.lvl=+t.value;
+  else if(t.name==='excl'||t.name==='eq'){const a=p[t.name];if(t.checked){if(!a.includes(t.value))a.push(t.value)}else a.splice(a.indexOf(t.value),1)}
+  else return;save();renderPrefs()});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-x]'))closeM();const f=e.target.closest('[data-fav]');if(f){toggleFav(f.dataset.fav);f.setAttribute('aria-pressed',S.fav.includes(f.dataset.fav));renderWeek()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+
+render();
+if(navigator.share){$('#share').hidden=false;$('#share').onclick=async()=>{try{await navigator.share({title:'Liste de courses',text:listText()})}catch(e){}}}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+(async()=>{try{if(!window.claude||typeof claude.use!=='function')return;
+  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return;
+  const id=await user.id();if(!id)return;
+  const r=db.collection('data/users/'+id).doc('popote');
+  const snap=await Promise.race([r.get(),new Promise((_,j)=>setTimeout(()=>j(new Error('délai')),10000))]);
+  ref=r;const d=dataOf(snap);let remote=null;
+  if(d&&typeof d.json==='string'){try{remote=norm(JSON.parse(d.json))}catch(e){}}
+  if(remote&&remote.t>S.t){S=remote;try{localStorage.setItem('popote',JSON.stringify(S))}catch(e){}render()}
+  $('#sync').textContent='Sauvegardé sur ton compte Claude';
+  if(!remote||S.t>remote.t)push()}catch(e){}})();
+}
+</script>
+</body>
+</html>
