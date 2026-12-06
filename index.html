@@ -138,6 +138,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 </div></section>
 
 <style>
+.savebar{position:sticky;bottom:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px calc(-1*max(4vw,16px)) 0;padding:12px max(4vw,16px) calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1.5px solid var(--line)}.savebar span{flex:1 1 200px;font-size:14px;color:var(--mut)}.savebar.dirty span{color:var(--tomi);font-weight:500}
 .pf h1{margin:26px 0 4px;font-size:clamp(24px,4vw,32px)}
 .grp{padding:18px 0;border-bottom:1.5px solid var(--line)}
 .grp h2{font-size:17px;margin:0 0 10px}
@@ -175,7 +176,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
     <div><label for="tSoir">Soir, en semaine</label><select id="tSoir"></select></div>
     <div><label for="tWe">Le week-end</label><select id="tWe"></select></div></div>
     <p class="note">Temps total, préparation et cuisson comprises.</p></div>
-  <div class="grp"><h2>Ton style d'alimentation habituel</h2><div class="chips" id="pStyle"></div><p class="note" id="pStyleInfo"></p><p class="note">Tu peux le changer pour une semaine précise depuis « Ma semaine ».</p></div>
+  <div class="grp"><h2>Ton style d'alimentation habituel <span class="note" style="font-weight:400">(jusqu'à 3)</span></h2><div class="chips" id="pStyle"></div><p class="note" id="pStyleInfo"></p><p class="note">Tu peux le changer pour une semaine précise depuis « Ma semaine ».</p></div>
   <div class="grp"><h2>Régime</h2><div class="chips" id="pDiet"></div></div>
   <div class="grp"><h2>Petites quantités</h2><div class="chips" id="pLeft"></div><p class="note">Plus simple que de cuisiner pour une seule personne : le dîner se prépare en double, et la deuxième portion fait le déjeuner du lendemain.</p></div>
   <div class="grp"><h2>Ce que tu évites</h2><div class="chips" id="pExcl"></div>
@@ -184,6 +185,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
     <div class="chips" id="avoidList" style="margin-top:10px"></div><p class="note" id="avoidInfo"></p></div>
   <div class="grp"><h2>Ton niveau en cuisine</h2><div class="chips" id="pLvl"></div></div>
   <div class="grp"><h2>Ton équipement</h2><div class="chips" id="pEq"></div><p class="note">Seules les recettes faisables avec ce que tu as coché sont proposées. Casseroles, saladier et plat à gratin sont supposés.</p></div>
+  <div class="savebar" id="saveBar"><span id="saveMsg">Tes préférences sont à jour.</span><button id="cancelPrefs" hidden>Annuler</button><button class="b1" id="savePrefs">Enregistrer</button></div>
   <p class="note" style="padding:18px 0 40px">Prix relevés sur le drive Intermarché Super Plougonvelin le 6 décembre 2026, à remettre à jour de temps en temps. Les recettes viennent d'une base intégrée de plats maison.</p>
 </div></section>
 </main>
@@ -371,11 +373,11 @@ const rid=x=>x&&x[0]==='@'?x.slice(1):x,isLeft=x=>!!x&&x[0]==='@';
 
 /* État */
 const SLOTS=[...Array(14).keys()];
-const DEF={prefs:{v:4,ad:1,kid:0,budget:45,store:'intermarche',meals:Array(14).fill(1),tMidi:30,tSoir:45,tWe:0,left:1,style:'classique',diet:'tout',excl:[],avoid:'',lvl:2,eq:Object.keys(EQ)},weeks:{},fav:[],t:0};
+const DEF={prefs:{v:5,ad:1,kid:0,budget:45,store:'intermarche',meals:Array(14).fill(1),tMidi:30,tSoir:45,tWe:0,left:1,styles:['classique'],diet:'tout',excl:[],avoid:'',lvl:2,eq:Object.keys(EQ)},weeks:{},fav:[],t:0};
 const clone=o=>JSON.parse(JSON.stringify(o));
 function norm(o){const s=clone(DEF);if(o&&typeof o==='object'){const op=o.prefs||{};Object.assign(s.prefs,op);
   if(!op.v){s.prefs.v=2;s.prefs.meals=Array.isArray(op.days)?op.days.flatMap(x=>[1,x?1:0]):Array(14).fill(1);delete s.prefs.days;s.prefs.eq=[...new Set((op.eq||[]).concat(['plaque','poele','cocotte','moule']))];if(op.budget===30||op.budget==null)s.prefs.budget=45}
-  s.weeks=o.weeks&&typeof o.weeks==='object'?o.weeks:{};s.fav=Array.isArray(o.fav)?o.fav:[];s.t=+o.t||0}if((s.prefs.v||0)<3){if(s.prefs.store==='leclerc')s.prefs.store='intermarche';s.prefs.v=3}if(s.prefs.v<4){s.prefs.left=1;s.prefs.style=s.prefs.style||'classique';s.prefs.v=4}if(!STYLES[s.prefs.style])s.prefs.style='classique';if(!STORES[s.prefs.store])s.prefs.store='intermarche';return s}
+  s.weeks=o.weeks&&typeof o.weeks==='object'?o.weeks:{};s.fav=Array.isArray(o.fav)?o.fav:[];s.t=+o.t||0}if((s.prefs.v||0)<3){if(s.prefs.store==='leclerc')s.prefs.store='intermarche';s.prefs.v=3}if(s.prefs.v<4){s.prefs.left=1;s.prefs.style=s.prefs.style||'classique';s.prefs.v=4}if(s.prefs.v<5){s.prefs.styles=[s.prefs.style||'classique'];delete s.prefs.style;s.prefs.v=5}s.prefs.styles=(Array.isArray(s.prefs.styles)?s.prefs.styles:[]).filter(x=>STYLES[x]).slice(0,3);if(!s.prefs.styles.length)s.prefs.styles=['classique'];if(!STORES[s.prefs.store])s.prefs.store='intermarche';return s}
 let S=clone(DEF);
 try{const raw=localStorage.getItem('popote');if(raw)S=norm(JSON.parse(raw))}catch(e){}
 let off=new Date().getDay()===0?1:0,openSwap=null,ref=null,writing=false,pending=false,timer=0;
@@ -410,8 +412,10 @@ const leftTargets=()=>S.prefs.left?SLOTS.filter(t=>!(t&1)&&t>=2&&S.prefs.meals[t
 function relink(w){const p=S.prefs;for(let t=0;t<14;t+=2){const x=w.d[t];if(!isLeft(x))continue;const din=t>=2?w.d[t-1]:null;
   w.d[t]=p.left&&p.meals[t]&&din&&!isLeft(din)&&!RB[rid(din)].noLeft?'@'+rid(din):null}
   if(p.left)for(const t of leftTargets()){const din=w.d[t-1];if(!w.d[t]&&din&&!isLeft(din)&&!RB[rid(din)].noLeft)w.d[t]='@'+rid(din)}}
-const styleOf=w=>w.st||S.prefs.style;
-function styleScore(rs,cost,st){if(st==='classique'||!rs.length)return 0;const n=rs.length,avg=f=>rs.reduce((s,r)=>s+f(r),0)/n,meat=rs.filter(r=>r.meat).length;
+const styleOf=w=>w.st?[w.st]:S.prefs.styles;
+const styleNames=a=>a.map(x=>STYLES[x]).join(' + ');
+function styleScore(rs,cost,sts){return sts.reduce((s,st)=>s+styleScore1(rs,cost,st),0)}
+function styleScore1(rs,cost,st){if(st==='classique'||!rs.length)return 0;const n=rs.length,avg=f=>rs.reduce((s,r)=>s+f(r),0)/n,meat=rs.filter(r=>r.meat).length;
   switch(st){case'equilibre':return avg(r=>r.rich)*.08+Math.max(0,meat-n*.5)*2-avg(r=>r.veg)*.03;
     case'flexi':return Math.max(0,meat-3)*5;case'proteine':return rs.reduce((s,r)=>s+Math.max(0,30-r.prot),0)*.25;
     case'leger':return avg(r=>r.rich)*.15-avg(r=>r.veg)*.04;case'rapide':return rs.reduce((s,r)=>s+Math.max(0,r.t-20),0)*.15;
@@ -465,8 +469,8 @@ function renderWeek(){const w0=wk(curKey());relink(w0);const w=w0,p=S.prefs,ids=
   <div class="bar ${over?'over':''}"><i style="width:${pct}%"></i></div>
   <p class="msub">${wkLabel()} · ${ids.length} repas · ${fq(P(),'pièce')} portion${P()>1?'s':''} par repas · ${esc(STORES[p.store][0])}${ids.length?` · ${over?'<b style="color:var(--tomi)">'+eur(b.total-B)+' au-dessus du budget</b>':eur(B-b.total)+' de marge'}${left>.5?` · environ ${eur(left)} d'ingrédients te resteront pour la suite`:''}`:''}</p>`;
   $('#compose').textContent=ids.length?'Compléter la semaine':'Composer ma semaine';
-  $('#wkStyle').innerHTML=`<option value="">Comme d'habitude (${STYLES[p.style]})</option>`+Object.entries(STYLES).map(([k,n])=>`<option value="${k}" ${w.st===k?'selected':''}>${n}</option>`).join('');
-  $('#wkStyleInfo').textContent=STYLE_INFO[styleOf(w)];
+  $('#wkStyle').innerHTML=`<option value="">Comme d'habitude (${styleNames(p.styles)})</option>`+Object.entries(STYLES).map(([k,n])=>`<option value="${k}" ${w.st===k?'selected':''}>${n}</option>`).join('');
+  $('#wkStyleInfo').textContent=styleOf(w).map(x=>STYLE_INFO[x]).join(' ');
   const bad=badSlots(w);$('#warn').innerHTML=bad.length?`<div class="warn"><span>${bad.length} repas ne ${bad.length>1?'correspondent':'correspond'} plus à tes préférences (équipement, temps, aliments évités, repas décochés).</span><button class="b1" id="fixBad">${bad.length>1?'Les remplacer':'Le remplacer'}</button></div>`:'';
   const m=mon(),opt=SLOTS.map(s=>`<option value="${s}">${DAYS[s>>1]} ${MEALS[s&1].toLowerCase()}</option>`);
   $('#days').innerHTML=DAYS.map((dn,di)=>{const d=addD(m,di);
@@ -496,7 +500,7 @@ function renderPrefs(){const p=S.prefs;$('#oAd').textContent=p.ad;$('#oKid').tex
   $('#store').innerHTML=Object.entries(STORES).map(([k,[n]])=>`<option value="${k}" ${k===p.store?'selected':''}>${n}</option>`).join('');
   $('#pMeals').innerHTML='<span></span><b class="mt" style="text-align:center">Midi</b><b class="mt" style="text-align:center">Soir</b>'+DAYS.map((d,di)=>`<span>${d}</span>`+[0,1].map(mi=>{const i=di*2+mi;return `<label><input type="checkbox" name="meal" value="${i}" ${p.meals[i]?'checked':''} aria-label="${d} ${MEALS[mi].toLowerCase()}">${MEALS[mi]}</label>`}).join('')).join('');
   for(const id of ['tMidi','tSoir','tWe'])$('#'+id).innerHTML=Object.entries(TIMES).sort((a,b)=>(+a[0]||999)-(+b[0]||999)).map(([v,l])=>`<option value="${v}" ${+p[id]===+v?'selected':''}>${l}</option>`).join('');
-  chips('#pDiet','radio','diet',DIETS,v=>p.diet===v);chips('#pStyle','radio','style',STYLES,v=>p.style===v);$('#pStyleInfo').textContent=STYLE_INFO[p.style];chips('#pLeft','checkbox','left',{1:'Cuisiner 2 portions le soir, restes le lendemain midi'},()=>!!p.left);chips('#pExcl','checkbox','excl',EXCL,v=>p.excl.includes(v));
+  chips('#pDiet','radio','diet',DIETS,v=>p.diet===v);chips('#pStyle','checkbox','style',STYLES,v=>p.styles.includes(v));$('#pStyleInfo').textContent=p.styles.map(x=>STYLES[x]+' : '+STYLE_INFO[x]).join(' ');document.querySelectorAll('#pStyle input').forEach(i=>{i.disabled=!i.checked&&i.value!=='classique'&&p.styles.filter(x=>x!=='classique').length>=3});chips('#pLeft','checkbox','left',{1:'Cuisiner 2 portions le soir, restes le lendemain midi'},()=>!!p.left);chips('#pExcl','checkbox','excl',EXCL,v=>p.excl.includes(v));
   chips('#pLvl','radio','lvl',{1:'Facile',2:'Normal',3:'Avancé'},v=>p.lvl==v);chips('#pEq','checkbox','eq',EQ,v=>p.eq.includes(v));
   const al=avoidList();$('#avoidList').innerHTML=al.map((x,i)=>`<button type="button" data-rmav="${i}" aria-label="Retirer ${esc(x)}">${esc(x)} ✕</button>`).join('');
   if(al.length){const keys=avoidKeys(),hit=R.filter(r=>keys.some(a=>fold(r.n).includes(a)||r.ing.some(([k])=>fold(I[k].n).includes(a)))).length;$('#avoidInfo').textContent=hit?hit+' recette'+(hit>1?'s':'')+' écartée'+(hit>1?'s':'')+' à cause de cette liste.':'Aucune recette ne contient ces ingrédients pour l\'instant.'}else $('#avoidInfo').textContent='';
@@ -528,10 +532,18 @@ async function push(){if(!ref)return;if(writing){pending=true;return}writing=tru
 function dataOf(s){if(!s)return null;if(typeof s.data==='function')return s.data();if(s.data&&typeof s.data==='object')return s.data;return s}
 
 /* Événements */
-window.addEventListener('hashchange',()=>{openSwap=null;render()});
+let snap=null,isDirty=false,lastView='';
+function dirty(){isDirty=true;$('#saveBar').classList.add('dirty');$('#saveMsg').textContent='Modifications pas encore enregistrées.';$('#cancelPrefs').hidden=false;$('#savePrefs').textContent='Enregistrer et recomposer ma semaine'}
+function clean(){isDirty=false;$('#saveBar').classList.remove('dirty');$('#saveMsg').textContent='Tes préférences sont à jour.';$('#cancelPrefs').hidden=true;$('#savePrefs').textContent='Enregistrer'}
+function viewNow(){const v=(location.hash||'#semaine').slice(1);return ['semaine','courses','preferences'].includes(v)?v:'semaine'}
+window.addEventListener('hashchange',()=>{openSwap=null;const v=viewNow();
+  if(lastView==='preferences'&&v!=='preferences'&&isDirty){S.prefs=snap;clean();toast('Préférences non enregistrées : modifications annulées.')}
+  if(v==='preferences'&&lastView!=='preferences'){snap=clone(S.prefs);clean()}lastView=v;render()});
+$('#cancelPrefs').onclick=()=>{S.prefs=clone(snap);clean();renderPrefs();toast('Modifications annulées.')};
+$('#savePrefs').onclick=()=>{if(!isDirty){toast('Rien de nouveau à enregistrer.');return}snap=clone(S.prefs);clean();save();lastView='semaine';location.hash='#semaine';setTimeout(()=>{toast('Préférences enregistrées : ta semaine a été recomposée.');compose(true)},60)};
 $('#prev').onclick=()=>{off--;openSwap=null;render()};$('#next').onclick=()=>{off++;openSwap=null;render()};
 $('#compose').onclick=()=>compose(false);
-$('#wkStyle').addEventListener('change',e=>{const w=wk(curKey());w.st=e.target.value;save();renderWeek();if(w.d.some(Boolean))toast('Style « '+STYLES[styleOf(w)]+' » choisi : clique sur « Tout recomposer » pour l\'appliquer à toute la semaine.')});
+$('#wkStyle').addEventListener('change',e=>{const w=wk(curKey());w.st=e.target.value;save();renderWeek();if(w.d.some(Boolean))toast('Style « '+styleNames(styleOf(w))+' » choisi : clique sur « Tout recomposer » pour l\'appliquer à toute la semaine.')});
 $('#warn').addEventListener('click',e=>{if(!e.target.closest('#fixBad'))return;const w=wk(curKey());for(const i of badSlots(w))w.d[i]=null;openSwap=null;save();if(S.prefs.meals.some(Boolean))compose(false);else render()});$('#redo').onclick=()=>compose(true);
 $('#days').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const w=wk(curKey()),ds=t.dataset;
   if(ds.open)openRecipe(ds.open,+(ds.mult||1));
@@ -549,24 +561,25 @@ $('#extras').addEventListener('click',e=>{const b=e.target.closest('[data-rmx]')
 $('#addx').addEventListener('submit',e=>{e.preventDefault();const v=$('#xin').value.trim();if(!v)return;wk(curKey()).ex.push({t:v.slice(0,80),d:false});$('#xin').value='';save();renderList()});
 $('#uncheck').onclick=()=>{const w=wk(curKey());w.ck={};w.ex.forEach(x=>x.d=false);save();renderList()};
 $('#copy').onclick=async()=>{const t=listText(),o=$('#copyout');try{await navigator.clipboard.writeText(t);toast('Liste copiée : colle-la dans tes notes ou un message.');o.hidden=true}catch(e){o.value=t;o.hidden=false;o.select();toast('Sélectionne le texte ci-dessous et copie-le.')}};
-document.querySelector('#v-preferences').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const[f,d]=b.dataset.st.split(':');const p=S.prefs;p[f]=Math.max(f==='ad'?1:0,Math.min(12,p[f]+ +d));save();renderPrefs()});
-$('#budget').addEventListener('input',e=>{S.prefs.budget=+e.target.value;$('#oBud').textContent=eur(S.prefs.budget);save()});
-$('#store').addEventListener('change',e=>{S.prefs.store=e.target.value;save()});
-for(const id of ['tMidi','tSoir','tWe'])$('#'+id).addEventListener('change',e=>{S.prefs[id]=+e.target.value;save();renderPrefs()});
+document.querySelector('#v-preferences').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const[f,d]=b.dataset.st.split(':');const p=S.prefs;p[f]=Math.max(f==='ad'?1:0,Math.min(12,p[f]+ +d));dirty();renderPrefs()});
+$('#budget').addEventListener('input',e=>{S.prefs.budget=+e.target.value;$('#oBud').textContent=eur(S.prefs.budget);dirty()});
+$('#store').addEventListener('change',e=>{S.prefs.store=e.target.value;dirty()});
+for(const id of ['tMidi','tSoir','tWe'])$('#'+id).addEventListener('change',e=>{S.prefs[id]=+e.target.value;dirty();renderPrefs()});
 $('#avoidForm').addEventListener('submit',e=>{e.preventDefault();const add=$('#avoid').value.split(',').map(s=>s.trim().slice(0,40)).filter(Boolean);if(!add.length)return;
-  const cur=avoidList();for(const a of add)if(!cur.some(c=>fold(c)===fold(a)))cur.push(a);S.prefs.avoid=cur.join(', ').slice(0,400);$('#avoid').value='';save();renderPrefs();toast(add.join(', ')+' : ajouté à ce que tu évites.')});
-$('#avoidList').addEventListener('click',e=>{const b=e.target.closest('[data-rmav]');if(!b)return;const cur=avoidList();cur.splice(+b.dataset.rmav,1);S.prefs.avoid=cur.join(', ');save();renderPrefs()});
+  const cur=avoidList();for(const a of add)if(!cur.some(c=>fold(c)===fold(a)))cur.push(a);S.prefs.avoid=cur.join(', ').slice(0,400);$('#avoid').value='';dirty();renderPrefs();toast(add.join(', ')+' : ajouté. Pense à enregistrer en bas de la page.')});
+$('#avoidList').addEventListener('click',e=>{const b=e.target.closest('[data-rmav]');if(!b)return;const cur=avoidList();cur.splice(+b.dataset.rmav,1);S.prefs.avoid=cur.join(', ');dirty();renderPrefs()});
 document.querySelector('#v-preferences').addEventListener('change',e=>{const t=e.target,p=S.prefs;if(!t.name)return;
   if(t.name==='meal')p.meals[+t.value]=t.checked?1:0;
   else if(t.name==='diet')p.diet=t.value;
-  else if(t.name==='style')p.style=t.value;
+  else if(t.name==='style'){let a=p.styles.filter(x=>x!=='classique');if(t.value==='classique')a=t.checked?[]:a;else if(t.checked){if(a.length>=3){t.checked=false;toast('3 styles maximum : décoche-en un d\'abord.');return}a.push(t.value)}else a=a.filter(x=>x!==t.value);p.styles=a.length?a:['classique']}
   else if(t.name==='left')p.left=t.checked?1:0;
   else if(t.name==='lvl')p.lvl=+t.value;
   else if(t.name==='excl'||t.name==='eq'){const a=p[t.name];if(t.checked){if(!a.includes(t.value))a.push(t.value)}else a.splice(a.indexOf(t.value),1)}
-  else return;save();renderPrefs()});
+  else return;dirty();renderPrefs()});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-x]'))closeM();const f=e.target.closest('[data-fav]');if(f){toggleFav(f.dataset.fav);f.setAttribute('aria-pressed',S.fav.includes(f.dataset.fav));renderWeek()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
 
+lastView=viewNow();if(lastView==='preferences')snap=clone(S.prefs);
 render();
 if(navigator.share){$('#share').hidden=false;$('#share').onclick=async()=>{try{await navigator.share({title:'Liste de courses',text:listText()})}catch(e){}}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
